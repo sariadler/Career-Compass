@@ -1,0 +1,404 @@
+[
+    {
+      "link_status": "matched",
+      "external_id": "bGlua2VkaW46NDQ2NjUzOTMzOA",
+      "source": "jsearch",
+      "title": "C++ Software Engineer with Qt Expertise",
+      "company": "Siemens EDA (Siemens Digital Industries Software)",
+      "apply_url": "https://il.linkedin.com/jobs/view/c%2B%2B-software-engineer-with-qt-expertise-at-siemens-eda-siemens-digital-industries-software-4466539338",
+      "analysis": {
+        "schema_version": "2",
+        "job_ref": {
+          "external_id": "bGlua2VkaW46NDQ2NjUzOTMzOA",
+          "source": "jsearch",
+          "title": "C++ Software Engineer with Qt Expertise"
+        },
+        "seniority": {
+          "value": "senior",
+          "status": "stated",
+          "evidence": "Job Title – C++ Senior Software Engineer"
+        },
+        "years_of_experience": {
+          "minimum": 5,
+          "maximum": null,
+          "status": "stated",
+          "evidence": "5+ years of experience in writing programs using C/C++."
+        },
+        "skills": [
+          {
+            "name": "C/C++",
+            "priority": "unspecified",
+            "evidence": "5+ years of experience in writing programs using C/C++."
+          },
+          {
+            "name": "QT",
+            "priority": "required",
+            "evidence": "working experience with QT framework is required"
+          },
+          {
+            "name": "Windows",
+            "priority": "unspecified",
+            "evidence": "Working experience on Windows and Linux environments"
+          },
+          {
+            "name": "Linux",
+            "priority": "unspecified",
+            "evidence": "Working experience on Windows and Linux environments"
+          },
+          {
+            "name": "Agile",
+            "priority": "unspecified",
+            "evidence": "Knowledge and experience of Agile software development."
+          }
+        ],
+        "education": {
+          "level": "bachelor",
+          "fields": [
+            "computer science",
+            "Software Engineering"
+          ],
+          "equivalent_accepted": true,
+          "status": "stated",
+          "evidence": "Bachelor’s degree in computer science, Software Engineering, or a related field (or equivalent work experience)."
+        },
+        "early_career_fit": {
+          "value": "not_suitable",
+          "status": "stated",
+          "basis": "job_text_only",
+          "evidence": "Job Title – C++ Senior Software Engineer"
+        }
+      }
+    },
+    {
+      "link_status": "matched",
+      "external_id": "aW5kZWVkOjZlNzM5ZjA1YTUxYjg2OGU",
+      "source": "jsearch",
+      "title": "Full-Stack Developer (Frontend Oriented)",
+      "company": "Applied Materials",
+      "apply_url": "https://careers.appliedmaterials.com/careers/job/790319339890",
+      "analysis": {
+        "schema_version": "2",
+        "job_ref": {
+          "external_id": "aW5kZWVkOjZlNzM5ZjA1YTUxYjg2OGU",
+          "source": "jsearch",
+          "title": "Full-Stack Developer (Frontend Oriented)"
+        },
+        "seniority": {
+          "value": "senior",
+          "status": "stated",
+          "evidence": "Join the team as a senior full stack developer to develop the core functionality that will power the next generation of our platform."
+        },
+        "years_of_experience": {
+          "minimum": 5,
+          "maximum": null,
+          "status": "stated",
+          "evidence": "5+ years’ experience with older and modern web frameworks like React, Redux, Angular or Vue."
+        },
+        "skills": [
+          {
+            "name": "TypeScript",
+            "priority": "unspecified",
+            "evidence": "Web applications at Applied organize large amounts of data in images, editable polygons, charts and parameters using TypeScript, React, and Redux TK."
+          },
+          {
+            "name": "React",
+            "priority": "unspecified",
+            "evidence": "Web applications at Applied organize large amounts of data in images, editable polygons, charts and parameters using TypeScript, React, and Redux TK."
+          },
+          {
+            "name": "Redux TK",
+            "priority": "unspecified",
+            "evidence": "Web applications at Applied organize large amounts of data in images, editable polygons, charts and parameters using TypeScript, React, and Redux TK."
+          },
+          {
+            "name": "Jira",
+            "priority": "unspecified",
+            "evidence": "Jira is our central hub for specs, bugs, and pull requests."
+          },
+          {
+            "name": "React",
+            "priority": "unspecified",
+            "evidence": "5+ years’ experience with older and modern web frameworks like React, Redux, Angular or Vue."
+          },
+          {
+            "name": "Redux",
+            "priority": "unspecified",
+            "evidence": "5+ years’ experience with older and modern web frameworks like React, Redux, Angular or Vue."
+          },
+          {
+            "name": "Angular",
+            "priority": "unspecified",
+            "evidence": "5+ years’ experience with older and modern web frameworks like React, Redux, Angular or Vue."
+          },
+          {
+            "name": "Vue",
+            "priority": "unspecified",
+            "evidence": "5+ years’ experience with older and modern web frameworks like React, Redux, Angular or Vue."
+          },
+          {
+            "name": "TypeScript",
+            "priority": "unspecified",
+            "evidence": "Strong understanding of TypeScript/JavaScript, HTML and CSS."
+          },
+          {
+            "name": "JavaScript",
+            "priority": "unspecified",
+            "evidence": "Strong understanding of TypeScript/JavaScript, HTML and CSS."
+          },
+          {
+            "name": "HTML",
+            "priority": "unspecified",
+            "evidence": "Strong understanding of TypeScript/JavaScript, HTML and CSS."
+          },
+          {
+            "name": "CSS",
+            "priority": "unspecified",
+            "evidence": "Strong understanding of TypeScript/JavaScript, HTML and CSS."
+          },
+          {
+            "name": "Webpack",
+            "priority": "unspecified",
+            "evidence": "Experience configuring tools like Webpack, git, Azure DevOps, module federation, es-build or similar."
+          },
+          {
+            "name": "git",
+            "priority": "unspecified",
+            "evidence": "Experience configuring tools like Webpack, git, Azure DevOps, module federation, es-build or similar."
+          },
+          {
+            "name": "Azure DevOps",
+            "priority": "unspecified",
+            "evidence": "Experience configuring tools like Webpack, git, Azure DevOps, module federation, es-build or similar."
+          },
+          {
+            "name": "module federation",
+            "priority": "unspecified",
+            "evidence": "Experience configuring tools like Webpack, git, Azure DevOps, module federation, es-build or similar."
+          },
+          {
+            "name": "es-build",
+            "priority": "unspecified",
+            "evidence": "Experience configuring tools like Webpack, git, Azure DevOps, module federation, es-build or similar."
+          },
+          {
+            "name": "TypeScript",
+            "priority": "preferred",
+            "evidence": "True love for TypeScript."
+          },
+          {
+            "name": "React",
+            "priority": "preferred",
+            "evidence": "Good understanding of React inner workings (lifecycle, fibers, hooks) and Redux."
+          },
+          {
+            "name": "Redux",
+            "priority": "preferred",
+            "evidence": "Good understanding of React inner workings (lifecycle, fibers, hooks) and Redux."
+          },
+          {
+            "name": "Kubernetes",
+            "priority": "preferred",
+            "evidence": "Hands-on experience with Kubernetes (k8s) for container orchestration."
+          },
+          {
+            "name": "NodeJS",
+            "priority": "preferred",
+            "evidence": "NodeJS, Java or other BE experience."
+          },
+          {
+            "name": "Java",
+            "priority": "preferred",
+            "evidence": "NodeJS, Java or other BE experience."
+          },
+          {
+            "name": "Linux",
+            "priority": "preferred",
+            "evidence": "Proficiency with Linux environments."
+          }
+        ],
+        "education": {
+          "level": "bachelor",
+          "fields": [
+            "computer science",
+            "software engineering"
+          ],
+          "equivalent_accepted": false,
+          "status": "stated",
+          "evidence": "BSc in computer science, software engineering or a related field."
+        },
+        "early_career_fit": {
+          "value": "not_suitable",
+          "status": "stated",
+          "basis": "job_text_only",
+          "evidence": "Join the team as a senior full stack developer to develop the core functionality that will power the next generation of our platform."
+        }
+      }
+    },
+    {
+      "link_status": "matched",
+      "external_id": "bGlua2VkaW46NDQ3OTAxNjk0NQ",
+      "source": "jsearch",
+      "title": "Software Engineer - O365",
+      "company": "Varonis",
+      "apply_url": "https://il.linkedin.com/jobs/view/software-engineer-o365-at-varonis-4479016945",
+      "analysis": {
+        "schema_version": "2",
+        "job_ref": {
+          "external_id": "bGlua2VkaW46NDQ3OTAxNjk0NQ",
+          "source": "jsearch",
+          "title": "Software Engineer - O365"
+        },
+        "seniority": {
+          "value": "unknown",
+          "status": "not_stated",
+          "evidence": null
+        },
+        "years_of_experience": {
+          "minimum": 3,
+          "maximum": null,
+          "status": "stated",
+          "evidence": "3+ years of hands-on development experience"
+        },
+        "skills": [
+          {
+            "name": "C#",
+            "priority": "unspecified",
+            "evidence": "Strong knowledge of object-oriented programming (C# / JAVA)"
+          },
+          {
+            "name": "JAVA",
+            "priority": "unspecified",
+            "evidence": "Strong knowledge of object-oriented programming (C# / JAVA)"
+          },
+          {
+            "name": "multi-threaded and asynchronous programming",
+            "priority": "unspecified",
+            "evidence": "Experience in multi-threaded and asynchronous programming"
+          },
+          {
+            "name": "AI tools",
+            "priority": "unspecified",
+            "evidence": "Experience in leveraging AI tools to enhance development and productivity"
+          },
+          {
+            "name": "Performance analysis and optimization",
+            "priority": "preferred",
+            "evidence": "Performance analysis and optimization - Advantage"
+          },
+          {
+            "name": "Database development",
+            "priority": "preferred",
+            "evidence": "Database development experience - Advantage"
+          }
+        ],
+        "education": {
+          "level": "bachelor",
+          "fields": [
+            "computer science",
+            "computer engineering"
+          ],
+          "equivalent_accepted": true,
+          "status": "stated",
+          "evidence": "BSc in computer science, computer engineering or equivalent from a leading institution - must"
+        },
+        "early_career_fit": {
+          "value": "not_suitable",
+          "status": "stated",
+          "basis": "job_text_only",
+          "evidence": "3+ years of hands-on development experience"
+        }
+      }
+    },
+    {
+      "link_status": "unmatched",
+      "external_id": "aW5kZWdkOjY4YmE1MDg2ODA1ZDkwZjc",
+      "source": "jsearch",
+      "title": null,
+      "company": null,
+      "apply_url": null,
+      "analysis": {
+        "schema_version": "2",
+        "job_ref": {
+          "external_id": "aW5kZWdkOjY4YmE1MDg2ODA1ZDkwZjc",
+          "source": "jsearch",
+          "title": "Junior UI Engineer"
+        },
+        "seniority": {
+          "value": "junior",
+          "status": "stated",
+          "evidence": "Junior UI Engineer"
+        },
+        "years_of_experience": {
+          "minimum": 0,
+          "maximum": 2,
+          "status": "stated",
+          "evidence": "0–2 years of professional experience"
+        },
+        "skills": [
+          {
+            "name": "HTML",
+            "priority": "unspecified",
+            "evidence": "HTML, CSS, JavaScript/TypeScript"
+          },
+          {
+            "name": "CSS",
+            "priority": "unspecified",
+            "evidence": "HTML, CSS, JavaScript/TypeScript"
+          },
+          {
+            "name": "JavaScript",
+            "priority": "unspecified",
+            "evidence": "HTML, CSS, JavaScript/TypeScript"
+          },
+          {
+            "name": "TypeScript",
+            "priority": "unspecified",
+            "evidence": "HTML, CSS, JavaScript/TypeScript"
+          },
+          {
+            "name": "React",
+            "priority": "unspecified",
+            "evidence": "React or another modern frontend framework"
+          },
+          {
+            "name": "Figma",
+            "priority": "unspecified",
+            "evidence": "Experience using Figma to create or work with interfaces and interactive prototypes"
+          },
+          {
+            "name": "Git",
+            "priority": "unspecified",
+            "evidence": "Familiarity with Git and GitHub"
+          },
+          {
+            "name": "GitHub",
+            "priority": "unspecified",
+            "evidence": "Familiarity with Git and GitHub"
+          },
+          {
+            "name": "Storybook",
+            "priority": "unspecified",
+            "evidence": "Experience with component libraries or tools such as Storybook"
+          }
+        ],
+        "education": {
+          "level": "unspecified",
+          "fields": [
+            "UX/product design",
+            "interaction design",
+            "computer science",
+            "frontend development"
+          ],
+          "equivalent_accepted": true,
+          "status": "stated",
+          "evidence": "A background in UX/product design, interaction design, computer science, frontend development, or a related field"
+        },
+        "early_career_fit": {
+          "value": "suitable",
+          "status": "stated",
+          "basis": "job_text_only",
+          "evidence": "0–2 years of professional experience, or equivalent experience through academic projects, internships, personal projects, or open-source contributions"
+        }
+      }
+    }
+  ]

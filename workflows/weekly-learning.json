@@ -1,0 +1,180 @@
+{
+  "name": "Career Compass | Weekly Learning",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        160
+      ],
+      "id": "f1a0b001-6c21-4a10-9d11-0a1b2c3d4e01",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Paste target_roles from docs/PROFILE.json before Execute workflow.\n// The list stays out of this file.\nconst target_roles = null;\nreturn [{ json: { target_roles } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        160
+      ],
+      "id": "f1a0b002-6c21-4a10-9d11-0a1b2c3d4e02",
+      "name": "Target Roles"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        360
+      ],
+      "id": "f1a0b006-6c21-4a10-9d11-0a1b2c3d4e06",
+      "name": "Called From Preferences"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select public.week_match_rows(now() - interval '7 days') as result",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        480,
+        160
+      ],
+      "id": "f1a0b003-6c21-4a10-9d11-0a1b2c3d4e03",
+      "name": "Read Week Matches"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select jsonb_build_object('weekly_hours', (select weekly_hours from public.learning_preferences where id = 1), 'completed_skills', coalesce((select jsonb_agg(distinct skill) from (select lower(btrim(p.plan #>> '{practice_task,skills,0}')) as skill from public.learning_progress pr join public.learning_plans p on p.id = pr.plan_id where pr.completed_at is not null) done where coalesce(skill, '') <> ''), '[]'::jsonb)) as result",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        720,
+        160
+      ],
+      "id": "f1a0b007-6c21-4a10-9d11-0a1b2c3d4e07",
+      "name": "Read Learning Context"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const crypto = require('crypto');\n\nfunction stable(value) {\r\n  if (Array.isArray(value)) return `[${value.map(stable).join(',')}]`;\r\n  if (value && typeof value === 'object') {\r\n    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${stable(value[key])}`).join(',')}}`;\r\n  }\r\n  return JSON.stringify(value ?? null);\r\n}\r\n\r\nfunction sha256(value) {\r\n  return crypto.createHash('sha256').update(stable(value)).digest('hex');\r\n}\r\n\r\nfunction buildWeeklySavePayload(plan) {\r\n  const planBody = {\r\n    missions: plan && plan.missions ? plan.missions : [],\r\n    practice_task: plan && plan.practice_task ? plan.practice_task : null,\r\n    learning_time_budget: plan && plan.learning_time_budget ? plan.learning_time_budget : null,\r\n    deferred_gaps: plan && Array.isArray(plan.deferred_gaps) ? plan.deferred_gaps : [],\r\n    career_roi: plan && plan.career_roi ? plan.career_roi : null,\r\n    relevant_jobs: plan && plan.relevant_jobs ? plan.relevant_jobs : [],\r\n    excluded_jobs: plan && plan.excluded_jobs ? plan.excluded_jobs : [],\r\n    recurrence_available: !!(plan && plan.recurrence_available),\r\n  };\r\n  return {\r\n    payload: {\r\n      jobs: [],\r\n      results: [],\r\n      learning_plan: { ...planBody, plan_sha256: sha256(planBody) },\r\n    },\r\n  };\r\n}\r\n\r\nconst SENIOR_LEVELS = new Set(['senior', 'staff', 'principal', 'lead', 'manager']);\r\nconst WEEKLY_MISSION_LIMIT = 3;\r\n\r\nfunction skillKey(name) {\r\n  return String(name).toLowerCase().replace(/\\s+/g, ' ').trim();\r\n}\r\n\r\nfunction exclusionReason(item, targetRoles) {\r\n  if (!item || item.link_status !== 'matched') return item && item.link_status ? item.link_status : 'not_matched';\r\n  if (!item.personal_match) return 'no_personal_score';\r\n  const seniority = item.analysis && item.analysis.seniority;\r\n  const years = item.analysis && item.analysis.years_of_experience;\r\n  if (seniority && seniority.status === 'stated' && SENIOR_LEVELS.has(seniority.value)) return 'senior_role';\r\n  if (years && years.status === 'stated' && typeof years.minimum === 'number' && years.minimum >= 3) return 'minimum_years_at_least_3';\r\n  const fit = item.general_early_career_fit && item.general_early_career_fit.value;\r\n  if (fit === 'not_suitable') return 'not_suitable';\r\n  if (fit !== 'suitable' && fit !== 'potentially_suitable') return 'fit_not_relevant';\r\n  if (Array.isArray(targetRoles) && !matchesTargetRole(item.title, targetRoles)) return 'outside_target_roles';\r\n  return null;\r\n}\r\n\r\nfunction matchesTargetRole(title, targetRoles) {\r\n  const text = String(title || '').toLowerCase();\r\n  if (/\\b(developer|engineer|backend|python|software|automation|solutions)\\b/.test(text)) return true;\r\n  return (targetRoles || []).some((role) => {\r\n    const tokens = String(role).toLowerCase().split(/[^a-z]+/).filter((token) => (\r\n      token.length > 3 && !['junior', 'relevant', 'entry', 'level', 'software', 'engineering', 'roles', 'including', 'without', 'title'].includes(token)\r\n    ));\r\n    return tokens.some((token) => text.includes(token));\r\n  });\r\n}\r\n\r\nfunction latestBy(rows, field) {\r\n  return [...(rows || [])].sort((left, right) => {\r\n    const byTime = String(right[field] || '').localeCompare(String(left[field] || ''));\r\n    if (byTime !== 0) return byTime;\r\n    return String(right.id || '').localeCompare(String(left.id || ''));\r\n  })[0] || null;\r\n}\r\n\r\nfunction selectLatestMatch(job) {\r\n  const identity = {\r\n    source: job.source || null,\r\n    external_id: job.external_id || null,\r\n    title: job.title || null,\r\n    company: job.company || null,\r\n  };\r\n  const latestDescription = latestBy(job.descriptions, 'first_seen_at');\r\n  if (!latestDescription) {\r\n    return { ...identity, link_status: 'description_missing', analysis: null, personal_match: null, general_early_career_fit: null };\r\n  }\r\n  const analysisRow = latestBy(\r\n    (latestDescription.analyses || []).filter((row) => row && row.link_status === 'matched' && row.analysis && typeof row.analysis === 'object'),\r\n    'created_at'\r\n  );\r\n  if (!analysisRow) {\r\n    return { ...identity, link_status: 'latest_description_without_analysis', analysis: null, personal_match: null, general_early_career_fit: null };\r\n  }\r\n  const scoreRow = latestBy(\r\n    (analysisRow.scores || []).filter((row) => (\r\n      row && row.personal_match && typeof row.personal_match === 'object' && row.general_fit_quote_verified === true\r\n    )),\r\n    'created_at'\r\n  );\r\n  if (!scoreRow) {\r\n    return { ...identity, link_status: 'latest_description_without_score', analysis: null, personal_match: null, general_early_career_fit: null };\r\n  }\r\n  return {\r\n    ...identity,\r\n    link_status: 'matched',\r\n    analysis: analysisRow.analysis,\r\n    personal_match: scoreRow.personal_match,\r\n    general_early_career_fit: scoreRow.general_early_career_fit || null,\r\n  };\r\n}\r\n\r\nfunction jobRef(item) {\r\n  return {\r\n    source: item.source || null,\r\n    external_id: item.external_id || null,\r\n    title: item.title || null,\r\n    company: item.company || null,\r\n  };\r\n}\r\n\r\nfunction collectGaps(item) {\r\n  const match = item.personal_match || {};\r\n  return [\r\n    ...(match.missing_required_skills || []).map((name) => ({ name, priority: 'required', weight: 3 })),\r\n    ...(match.missing_unspecified_skills || []).map((name) => ({ name, priority: 'unspecified', weight: 2 })),\r\n    ...(match.missing_preferred_skills || []).map((name) => ({ name, priority: 'preferred', weight: 1 })),\r\n  ];\r\n}\r\n\r\nfunction missionText(skill, jobs, repeated) {\r\n  const names = jobs.map((job) => [job.title, job.company].filter(Boolean).join(' של ')).join(', ');\r\n  const source = repeated\r\n    ? `הפער חזר ב-${jobs.length} משרות רלוונטיות: ${names}.`\r\n    : `יש כרגע משרה רלוונטית אחת, ולכן זו אינה חזרה בין כמה משרות. המקור: ${names}.`;\r\n  return `לתרגל ${skill} בשינוי קטן בפרויקט קיים. ${source}`;\r\n}\r\n\r\nconst RESOURCE_CATALOG = {\r\n  react: [{\r\n    name: 'React Learn',\r\n    kind: 'official_docs',\r\n    url: 'https://react.dev/learn',\r\n    why_he: 'התיעוד הרשמי לצעדים הראשונים ב-React.',\r\n  }],\r\n  typescript: [{\r\n    name: 'TypeScript Documentation',\r\n    kind: 'official_docs',\r\n    url: 'https://www.typescriptlang.org/docs/',\r\n    why_he: 'התיעוד הרשמי של TypeScript.',\r\n  }],\r\n  figma: [{\r\n    name: 'Figma Help: Get started',\r\n    kind: 'official_docs',\r\n    url: 'https://help.figma.com/hc/en-us/categories/360002042553-Get-started',\r\n    why_he: 'מרכז ההתחלה הרשמי של Figma.',\r\n  }],\r\n  'github copilot': [{\r\n    name: 'GitHub Copilot quickstart',\r\n    kind: 'official_docs',\r\n    url: 'https://docs.github.com/en/copilot/get-started/quickstart-for-using-github-copilot-on-github-com',\r\n    why_he: 'מדריך ההתחלה הרשמי של GitHub Copilot ב-GitHub.com.',\r\n  }],\r\n  storybook: [{\r\n    name: 'Storybook docs',\r\n    kind: 'official_docs',\r\n    url: 'https://storybook.js.org/docs',\r\n    why_he: 'התיעוד הרשמי של Storybook.',\r\n  }],\r\n};\r\n\r\nconst FIRST_EXERCISE_HOURS = {\r\n  figma: 3,\r\n  react: 4,\r\n  storybook: 3,\r\n  typescript: 4,\r\n  'github copilot': 2,\r\n};\r\n\r\nfunction readBudget(options) {\r\n  if (!options || !Object.prototype.hasOwnProperty.call(options, 'weeklyHours') || options.weeklyHours == null || options.weeklyHours === '') {\r\n    return { hours: null, set: false };\r\n  }\r\n  const hours = Number(options.weeklyHours);\r\n  if (!Number.isInteger(hours) || hours < 0 || hours > 40) return { hours: null, set: false };\r\n  return { hours, set: true };\r\n}\r\n\r\nfunction completedSet(options) {\r\n  const names = options && Array.isArray(options.completedSkills) ? options.completedSkills : [];\r\n  return new Set(names.map((name) => skillKey(name)).filter(Boolean));\r\n}\r\n\r\nfunction effortFor(skill) {\r\n  const key = skillKey(skill);\r\n  if (!Object.prototype.hasOwnProperty.call(FIRST_EXERCISE_HOURS, key)) {\r\n    return { hours: null, measured: false, basis: 'unavailable' };\r\n  }\r\n  return { hours: FIRST_EXERCISE_HOURS[key], measured: false, basis: 'first_exercise_assumption' };\r\n}\r\n\r\nfunction resourcesFor(skill) {\r\n  const rows = RESOURCE_CATALOG[skillKey(skill)] || [];\r\n  return rows.map((row) => ({ ...row, verified: true }));\r\n}\r\n\r\nfunction scheduleNote(gap, reason, effort) {\r\n  return {\r\n    skill: gap.skill,\r\n    reason,\r\n    estimate_hours: effort.hours,\r\n    estimate_basis: effort.basis,\r\n  };\r\n}\r\n\r\nfunction otherSkillsClause(names) {\r\n  const rest = names.slice(1);\r\n  if (!rest.length) return '';\r\n  const list = rest.length === 1 ? rest[0] : `${rest.slice(0, -1).join(', ')} ו-${rest[rest.length - 1]}`;\r\n  return ` במסלול השבוע נבחרו גם ${list}. המשימה עצמה מתמקדת ב-${names[0]}, כדי שיהיה תוצר אחד שאפשר לסיים.`;\r\n}\r\n\r\nfunction practiceCopy(skill, names) {\r\n  const key = skillKey(skill);\r\n  const tail = otherSkillsClause(names);\r\n  if (key === 'figma') {\r\n    return {\r\n      goal: `לבנות ב-Figma קומפוננטה לשימוש חוזר ומסך אחד שעונה על צורך קיים בפרויקט.${tail}`,\r\n      steps: [\r\n        'לבחור צורך אחד שכבר קיים בפרויקט, לפי דרישה שמופיעה במשרה.',\r\n        'ליצור קומפוננטה לשימוש חוזר שעונה על הצורך.',\r\n        'לסדר את הקומפוננטה עם Auto Layout.',\r\n        'להרכיב מהקומפוננטה מסך אחד בתוך הפרויקט.',\r\n      ],\r\n      output: 'קומפוננטה לשימוש חוזר ומסך אחד בפרויקט הקיים.',\r\n      success: 'אפשר לשכפל את הקומפוננטה, Auto Layout פעיל בה, והמסך משתמש בה ועונה על הצורך שנבחר. פתיחה מחדש של הקובץ לבדה אינה הצלחה.',\r\n    };\r\n  }\r\n  if (key === 'storybook') {\r\n    return {\r\n      goal: `להוסיף story אחת ב-Storybook בתוך פרויקט קיים, ולהריץ אותה פעם אחת בלי שגיאה.${tail}`,\r\n      steps: [\r\n        'בפרויקט קיים, להוסיף story אחת לקומפוננטה שקשורה לדרישה מהמשרה.',\r\n        'להריץ את Storybook פעם אחת.',\r\n        'לבדוק שה-story נפתחת.',\r\n      ],\r\n      output: 'story אחת בפרויקט הקיים.',\r\n      success: 'Storybook רץ, וה-story נפתחת בלי שגיאה.',\r\n    };\r\n  }\r\n  if (key === 'github copilot') {\r\n    return {\r\n      goal: `לבקש מ-GitHub Copilot שינוי אחד בפרויקט קיים, לקרוא אותו, ולשמור רק שינוי שאפשר להסביר.${tail}`,\r\n      steps: [\r\n        'בפרויקט קיים, לבקש מ-GitHub Copilot שינוי אחד ממוקד שקשור לדרישה מהמשרה.',\r\n        'לקרוא את ההצעה לפני שמירה.',\r\n        'לשמור רק שינוי שאפשר להסביר.',\r\n      ],\r\n      output: 'שינוי אחד שנשמר אחרי קריאה.',\r\n      success: 'השינוי רץ פעם אחת בלי שגיאה, ואפשר להסביר מה הוא עושה.',\r\n    };\r\n  }\r\n  if (key === 'react' || key === 'typescript') {\r\n    return {\r\n      goal: `להוסיף שימוש אחד ב-${skill} בפרויקט קיים, ולהריץ את השינוי פעם אחת בלי שגיאה.${tail}`,\r\n      steps: [\r\n        `בפרויקט קיים, להוסיף שימוש אחד ב-${skill} שקשור לדרישה מהמשרה.`,\r\n        'להריץ את הפרויקט פעם אחת.',\r\n        'לתקן רק אם הריצה נעצרת בשגיאה.',\r\n      ],\r\n      output: 'שינוי קוד קטן בפרויקט הקיים.',\r\n      success: 'הריצה מסתיימת בלי שגיאה, והשימוש החדש נשאר בקוד.',\r\n    };\r\n  }\r\n  return {\r\n    goal: `להוסיף שימוש אחד ב-${skill} בפרויקט קיים, ולשמור תוצר שאפשר להצביע עליו.${tail}`,\r\n    steps: [\r\n      'לבחור דרישה אחת מהמשרה שקשורה לכישור.',\r\n      'להוסיף שימוש אחד בפרויקט קיים.',\r\n      'לבדוק שהשינוי נשמר.',\r\n    ],\r\n    output: 'שינוי שמור בפרויקט הקיים.',\r\n    success: 'אפשר להצביע על השינוי השמור. אין כאן טענה שהשינוי רץ, כי אין מספיק מידע על סוג הכישור.',\r\n  };\r\n}\r\n\r\nfunction compareGaps(left, right, budget, completed) {\r\n  const leftDone = completed.has(skillKey(left.skill)) ? 1 : 0;\r\n  const rightDone = completed.has(skillKey(right.skill)) ? 1 : 0;\r\n  if (leftDone !== rightDone) return leftDone - rightDone;\r\n  if (right.job_count !== left.job_count) return right.job_count - left.job_count;\r\n  if (right.weight !== left.weight) return right.weight - left.weight;\r\n  if (budget.set) {\r\n    const leftHours = effortFor(left.skill).hours;\r\n    const rightHours = effortFor(right.skill).hours;\r\n    const leftKnown = typeof leftHours === 'number' ? 0 : 1;\r\n    const rightKnown = typeof rightHours === 'number' ? 0 : 1;\r\n    if (leftKnown !== rightKnown) return leftKnown - rightKnown;\r\n    if (leftKnown === 0 && leftHours !== rightHours) return leftHours - rightHours;\r\n  }\r\n  return skillKey(left.skill).localeCompare(skillKey(right.skill));\r\n}\r\n\r\nfunction careerRoi(gap, effort, budget, rank, sampleSize) {\r\n  const demand = gap.job_count * 10 + gap.weight;\r\n  return {\r\n    score: demand,\r\n    demand_score: demand,\r\n    basis: 'unique_relevant_jobs_then_requirement_weight',\r\n    acceptance_probability: false,\r\n    unique_relevant_jobs: gap.job_count,\r\n    requirement_weight: gap.weight,\r\n    evidence: 'no_profile_evidence',\r\n    evidence_note_he: 'אין עדות בפרופיל. זה לא אומר שהכישור לא מוכר.',\r\n    effort_hours: effort.hours,\r\n    effort_measured: false,\r\n    effort_basis: effort.basis,\r\n    budget_hours: budget.hours,\r\n    budget_applied: budget.set,\r\n    personal_rank: rank,\r\n    personal_rule: budget.set ? 'demand_then_lower_effort_when_tied_then_budget_fit' : 'demand_then_name',\r\n    sample_size: sampleSize,\r\n    precision_note_he: sampleSize < 3\r\n      ? `הביקוש נספר ${sampleSize === 1 ? 'ממשרה רלוונטית אחת' : `מ-${sampleSize} משרות רלוונטיות`}. זה מספר שלם מהספירה, לא מדד שוק.`\r\n      : null,\r\n  };\r\n}\r\n\r\nfunction buildWeeklyPlan(items, options) {\r\n  const targetRoles = options && Array.isArray(options.targetRoles) ? options.targetRoles : null;\r\n  const relevant = [];\r\n  const excluded = [];\r\n  for (const item of items || []) {\r\n    const reason = exclusionReason(item, targetRoles);\r\n    if (reason) excluded.push({ ...jobRef(item), reason });\r\n    else relevant.push(item);\r\n  }\r\n\r\n  const grouped = new Map();\r\n  for (const item of relevant) {\r\n    const seenInJob = new Set();\r\n    for (const gap of collectGaps(item)) {\r\n      const key = skillKey(gap.name);\r\n      if (!key || seenInJob.has(key)) continue;\r\n      seenInJob.add(key);\r\n      const current = grouped.get(key) || {\r\n        skill: gap.name,\r\n        priority: gap.priority,\r\n        weight: gap.weight,\r\n        job_count: 0,\r\n        jobs: [],\r\n      };\r\n      current.job_count += 1;\r\n      current.jobs.push(jobRef(item));\r\n      if (gap.weight > current.weight) {\r\n        current.weight = gap.weight;\r\n        current.priority = gap.priority;\r\n        current.skill = gap.name;\r\n      }\r\n      grouped.set(key, current);\r\n    }\r\n  }\r\n\r\n  const ranked = [...grouped.values()].sort((left, right) => {\r\n    if (right.job_count !== left.job_count) return right.job_count - left.job_count;\r\n    if (right.weight !== left.weight) return right.weight - left.weight;\r\n    return skillKey(left.skill).localeCompare(skillKey(right.skill));\r\n  });\r\n  const budget = readBudget(options);\r\n  const completed = completedSet(options);\r\n  const repeatedOnly = relevant.length >= 2;\r\n  const selected = ranked.filter((gap) => !repeatedOnly || gap.job_count >= 2);\r\n  const heldBack = repeatedOnly ? ranked.filter((gap) => gap.job_count < 2) : [];\r\n  const ordered = [...selected].sort((left, right) => compareGaps(left, right, budget, completed));\r\n  const chosen = [];\r\n  const notScheduled = [];\r\n  let usedHours = 0;\r\n  if (!budget.set) {\r\n    chosen.push(...ordered.slice(0, WEEKLY_MISSION_LIMIT));\r\n    for (const gap of ordered.slice(WEEKLY_MISSION_LIMIT)) {\r\n      notScheduled.push(scheduleNote(\r\n        gap,\r\n        completed.has(skillKey(gap.skill)) ? 'practice_already_completed' : 'mission_limit',\r\n        effortFor(gap.skill),\r\n      ));\r\n    }\r\n  } else {\r\n    for (const gap of ordered) {\r\n      const effort = effortFor(gap.skill);\r\n      if (chosen.length >= WEEKLY_MISSION_LIMIT) {\r\n        notScheduled.push(scheduleNote(gap, 'mission_limit', effort));\r\n        continue;\r\n      }\r\n      if (effort.hours == null) {\r\n        notScheduled.push(scheduleNote(gap, 'no_time_estimate', effort));\r\n        continue;\r\n      }\r\n      if (usedHours + effort.hours > budget.hours) {\r\n        notScheduled.push(scheduleNote(gap, 'over_budget', effort));\r\n        continue;\r\n      }\r\n      usedHours += effort.hours;\r\n      chosen.push(gap);\r\n    }\r\n  }\r\n  const missions = chosen.map((gap, index) => {\r\n    const effort = effortFor(gap.skill);\r\n    const resources = resourcesFor(gap.skill);\r\n    const practiced = completed.has(skillKey(gap.skill));\r\n    return {\r\n      skill: gap.skill,\r\n      priority: gap.priority,\r\n      job_count: gap.job_count,\r\n      repeated: repeatedOnly && gap.job_count >= 2,\r\n      jobs: gap.jobs,\r\n      learning_sources: gap.jobs.map((job) => ({ ...job, kind: 'job_posting' })),\r\n      resources,\r\n      resource_status: resources.length ? 'verified' : 'none_verified',\r\n      resource_note_he: resources.length ? null : 'לא נמצא מקור למידה מאומת לכישור הזה. לא נוסף קישור.',\r\n      effort,\r\n      practice_completed_before: practiced,\r\n      career_roi: careerRoi(gap, effort, budget, index + 1, relevant.length),\r\n      task_he: missionText(gap.skill, gap.jobs, repeatedOnly && gap.job_count >= 2),\r\n    };\r\n  });\r\n  const practiceNames = missions.map((mission) => mission.skill);\r\n  const leadEffort = missions[0] ? missions[0].effort : null;\r\n  const practiceHours = leadEffort && typeof leadEffort.hours === 'number' ? leadEffort.hours : null;\r\n  const copy = missions[0] ? practiceCopy(missions[0].skill, practiceNames) : null;\r\n  const practicedLead = Boolean(missions[0] && missions[0].practice_completed_before);\r\n  const practiceTask = copy ? {\r\n    skills: practiceNames,\r\n    existing_project: true,\r\n    learning_sources: missions.flatMap((mission) => mission.learning_sources),\r\n    measurable_goal_he: practicedLead\r\n      ? `${copy.goal} התרגול הקודם בכישור הזה סומן כבוצע. זו לא עדות לשליטה, וציון ההתאמה לא משתנה.`\r\n      : copy.goal,\r\n    steps_he: copy.steps,\r\n    output_he: copy.output,\r\n    success_criteria_he: copy.success,\r\n    task_he: missions[0].task_he,\r\n    estimated_hours: practiceHours,\r\n    estimate_basis: practiceHours == null ? 'unavailable' : 'first_exercise_assumption',\r\n    measured: false,\r\n    included_in_learning_hours: true,\r\n    fits_budget: budget.set ? true : null,\r\n    note_he: budget.set\r\n      ? `זמן המשימה הוא הערכת התרגול של ${missions[0].skill} בלבד, והוא כלול בשעות הלמידה של הכישור. הוא לא נספר פעם נוספת. ההערכה אינה מדידה.`\r\n      : 'לא הוגדר תקציב שעות, ולכן המשימה לא קוצרה לפי זמן. זמן המשימה הוא הערכת הכישור הראשון בלבד, והוא לא מתווסף שוב להערכות הכישורים האחרים.',\r\n  } : null;\r\n\r\n  return {\r\n    schema_version: '2',\r\n    mission_limit: WEEKLY_MISSION_LIMIT,\r\n    recurrence_available: repeatedOnly,\r\n    career_roi: {\r\n      meaning: 'learning_priority',\r\n      acceptance_probability: false,\r\n      rule: 'unique_job_count_then_requirement_weight_then_name',\r\n      budget_filter: budget.set ? 'all_relevant_skills_then_up_to_three_that_fit' : 'not_applied',\r\n      factors_he: 'הביקוש הוא מספר המשרות הרלוונטיות הייחודיות כפול 10, ועוד משקל הדרישה. הוא לא משתנה בגלל מאמץ או תקציב. העדיפות האישית היא סדר בחירה: קודם כישור שהתרגול שלו עוד לא סומן, אחר כך ביקוש גבוה יותר, ובשוויון עם תקציב קודם הערכה קטנה יותר. אחר כך נכנסים עד שלושה כישורים שההערכה שלהם נשארת בתוך השעות. אין כאן חלוקה של ביקוש בשעות, כי זה מערבב יחידות. זה סדר למידה, לא סיכוי להתקבל.',\r\n    },\r\n    learning_time_budget: {\r\n      practice_tasks: 1,\r\n      skill_limit: WEEKLY_MISSION_LIMIT,\r\n      hours: budget.set ? budget.hours : null,\r\n      hours_source: budget.set ? 'user' : 'not_set',\r\n      scheduled_hours: budget.set ? usedHours : null,\r\n      note_he: budget.set\r\n        ? `התקציב שנשמר הוא ${budget.hours} שעות. נבדקו כל הכישורים הרלוונטיים, ונכנסו עד שלושה שהערכת התרגול שלהם נשארת בתוך השעות. שעות המשימה המעשית כלולות בהערכת הכישור הראשון ולא נספרות שוב. ההערכות אינן מדידה.`\r\n        : 'לא הוגדר תקציב שעות. המסלול לא מניח זמינות, ולא הוריד כישורים בגלל זמן.',\r\n      not_scheduled: notScheduled,\r\n    },\r\n    relevant_jobs: relevant.map(jobRef),\r\n    excluded_jobs: excluded,\r\n    missions,\r\n    practice_task: practiceTask,\r\n    deferred_gaps: budget.set\r\n      ? notScheduled.filter((item) => item.reason === 'mission_limit').map((item) => item.skill)\r\n      : ordered.slice(WEEKLY_MISSION_LIMIT).map((gap) => gap.skill),\r\n    seen_once: heldBack.map((gap) => gap.skill),\r\n    ignored_inputs: ['experience_gaps', 'requirements_not_extracted', 'location', 'language', 'window_timestamps'],\r\n  };\r\n}\r\n\n\nconst rolesItem = $('Target Roles').first().json;\nconst targetRoles = rolesItem.target_roles;\nif (!Array.isArray(targetRoles) || targetRoles.length === 0) {\n  return [];\n}\nlet packet = $('Read Week Matches').first().json.result || $('Read Week Matches').first().json;\nif (typeof packet === 'string') packet = JSON.parse(packet);\nconst jobs = [...(packet.jobs || [])].sort((left, right) => {\n  const source = String(left.source || '').localeCompare(String(right.source || ''));\n  if (source !== 0) return source;\n  return String(left.external_id || '').localeCompare(String(right.external_id || ''));\n});\nlet weeklyHours = null;\nlet completedSkills = [];\ntry {\n  let context = $('Read Learning Context').first().json.result || $('Read Learning Context').first().json;\n  if (typeof context === 'string') context = JSON.parse(context);\n  if (context && Object.prototype.hasOwnProperty.call(context, 'weekly_hours')) weeklyHours = context.weekly_hours;\n  if (context && Array.isArray(context.completed_skills)) completedSkills = context.completed_skills;\n} catch (error) {\n  weeklyHours = null;\n  completedSkills = [];\n}\nconst plan = buildWeeklyPlan(jobs, { targetRoles, weeklyHours, completedSkills });\nconst saved = buildWeeklySavePayload(plan);\nreturn [{ json: { plan, payload: saved.payload, status: 'ready' } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        160
+      ],
+      "id": "f1a0b004-6c21-4a10-9d11-0a1b2c3d4e04",
+      "name": "Build Weekly Plan"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select public.save_career_batch($1::jsonb) as result",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json.payload) }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1200,
+        160
+      ],
+      "id": "f1a0b005-6c21-4a10-9d11-0a1b2c3d4e05",
+      "name": "Save Weekly Plan"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Target Roles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Called From Preferences": {
+      "main": [
+        [
+          {
+            "node": "Target Roles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Target Roles": {
+      "main": [
+        [
+          {
+            "node": "Read Week Matches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Week Matches": {
+      "main": [
+        [
+          {
+            "node": "Read Learning Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Learning Context": {
+      "main": [
+        [
+          {
+            "node": "Build Weekly Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Weekly Plan": {
+      "main": [
+        [
+          {
+            "node": "Save Weekly Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "pinData": {}
+}

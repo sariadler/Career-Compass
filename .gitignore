@@ -1,0 +1,4 @@
+.env
+docs/PROFILE.json
+dashboard/node_modules/
+dashboard/dist/

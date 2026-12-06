@@ -1,0 +1,136 @@
+{
+  "type": "object",
+  "required": [
+    "schema_version",
+    "job_ref",
+    "seniority",
+    "years_of_experience",
+    "skills",
+    "education",
+    "early_career_fit"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["2"]
+    },
+    "job_ref": {
+      "type": "object",
+      "required": ["external_id", "source", "title"],
+      "properties": {
+        "external_id": { "type": "string" },
+        "source": { "type": "string" },
+        "title": { "type": "string" }
+      }
+    },
+    "seniority": {
+      "type": "object",
+      "required": ["value", "status", "evidence"],
+      "properties": {
+        "value": {
+          "type": "string",
+          "enum": [
+            "intern",
+            "junior",
+            "mid",
+            "senior",
+            "staff",
+            "principal",
+            "lead",
+            "manager",
+            "unknown"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["stated", "not_stated", "unclear"]
+        },
+        "evidence": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "years_of_experience": {
+      "type": "object",
+      "required": ["minimum", "maximum", "status", "evidence"],
+      "properties": {
+        "minimum": {
+          "type": ["integer", "null"]
+        },
+        "maximum": {
+          "type": ["integer", "null"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["stated", "not_stated", "unclear"]
+        },
+        "evidence": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "skills": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "priority", "evidence"],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["required", "preferred", "unspecified"]
+          },
+          "evidence": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "education": {
+      "type": "object",
+      "required": ["level", "fields", "equivalent_accepted", "status", "evidence"],
+      "properties": {
+        "level": {
+          "type": ["string", "null"]
+        },
+        "fields": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "equivalent_accepted": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["stated", "not_stated", "unclear"]
+        },
+        "evidence": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "early_career_fit": {
+      "type": "object",
+      "required": ["value", "status", "basis", "evidence"],
+      "properties": {
+        "value": {
+          "type": "string",
+          "enum": ["suitable", "potentially_suitable", "not_suitable", "unknown"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["stated", "not_stated", "unclear"]
+        },
+        "basis": {
+          "type": "string",
+          "enum": ["job_text_only"]
+        },
+        "evidence": {
+          "type": ["string", "null"]
+        }
+      }
+    }
+  }
+}
