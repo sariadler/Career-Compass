@@ -26,6 +26,21 @@ function sourceKind(source) {
   return ''
 }
 
+function projectSourceNames(project) {
+  if (Array.isArray(project?.sources) && project.sources.length) return project.sources
+  return project?.source ? [project.source] : []
+}
+
+function conflictCopy(item) {
+  if (item?.field === 'software_developer_employment') {
+    return 'המקורות לא מסכימים אם יש ניסיון תעסוקתי בפיתוח. הבחירה למטה היא זו שנשמרת.'
+  }
+  if (item?.field === 'education.field') {
+    return 'המקורות לא מסכימים על תחום הלימוד. אפשר לתקן אותו בשדה למטה.'
+  }
+  return 'יש סתירה בין המקורות. אפשר להכריע בשדות למטה.'
+}
+
 const STATUS_LABEL = {
   analyzed: 'נותח',
   link_only: 'הקישור נשמר, בלי ניתוח',
@@ -55,7 +70,11 @@ function draftFromBody(body, sources) {
   return {
     draft: {
       education: body?.education || {},
-      software_developer_employment: body?.software_developer_employment === true,
+      software_developer_employment: body?.software_developer_employment === true
+        ? true
+        : body?.software_developer_employment === false
+          ? false
+          : null,
       professional_skills: body?.professional_skills || [],
       projects: body?.projects || [],
       stated_skills: body?.stated_skills || [],
@@ -88,7 +107,7 @@ function bodyFromForm(form, base) {
       field: form.field.trim(),
       institution: form.institution.trim(),
     },
-    software_developer_employment: form.employed,
+    software_developer_employment: form.employment === 'yes' ? true : form.employment === 'no' ? false : null,
     professional_skills: professional,
     projects,
     stated_skills: lines(form.stated),
@@ -107,9 +126,13 @@ function formFromDraft(draft) {
     credential: draft?.education?.credential || '',
     field: draft?.conflicts?.some((item) => item.field === 'education.field') ? '' : (draft?.education?.field || ''),
     institution: draft?.education?.institution || '',
-    employed: draft?.conflicts?.some((item) => item.field === 'software_developer_employment')
-      ? false
-      : draft?.software_developer_employment === true,
+    employment: draft?.conflicts?.some((item) => item.field === 'software_developer_employment')
+      ? 'unknown'
+      : draft?.software_developer_employment === true
+        ? 'yes'
+        : draft?.software_developer_employment === false
+          ? 'no'
+          : 'unknown',
     professional: (draft?.professional_skills || []).map((item) => `${item.name} | ${item.source || 'profile'}`).join('\n'),
     projects: (draft?.projects || []).map((item) => `${item.name} | ${(item.skills || []).join(', ')}`).join('\n'),
     stated: (draft?.stated_skills || []).join('\n'),
@@ -308,11 +331,11 @@ export function ProfilePanel({ profile, weeklyHours, reportEmail, onReload }) {
         <dl className="profile-facts">
           <div>
             <dt>השכלה</dt>
-            <dd>{summary.education?.credential || 'לא צוינה'}{summary.education?.field ? ` · ${summary.education.field}` : ''}</dd>
+            <dd>{summary.education?.credential || 'לא צוינה'}{summary.education?.field ? <> · <bdi lang="en">{summary.education.field}</bdi></> : null}</dd>
           </div>
           <div>
-            <dt>העסקה בפיתוח תוכנה</dt>
-            <dd>{summary.software_developer_employment ? 'צוינה' : 'לא סומנה'}</dd>
+            <dt>ניסיון תעסוקתי בפיתוח</dt>
+            <dd>{summary.software_developer_employment === true ? 'צוין שיש' : summary.software_developer_employment === false ? 'צוין שאין' : 'לא צוין'}</dd>
           </div>
           <div>
             <dt>כישורים ופרויקטים</dt>
@@ -333,7 +356,7 @@ export function ProfilePanel({ profile, weeklyHours, reportEmail, onReload }) {
           ))}
         </ul>
         <div className="profile-actions">
-          <button className="button" type="button" onClick={() => { setMode('review'); setBase(summary); setForm(formFromDraft(summary)); setSources(profile.sources || []); setStage('') }}>לערוך את הפרטים</button>
+          <button className="button" type="button" onClick={() => { setMode('review'); setBase(summary); setForm(formFromDraft(summary)); setSources(profile.sources || []); setConflicts(summary.conflicts || []); setStage('') }}>לערוך את הפרטים</button>
           <button className="button button-ghost" type="button" onClick={() => { setMode('edit'); setStage('') }}>להחליף קורות חיים או קישורים</button>
         </div>
         {weeklyHours == null ? <p className="quiet">תקציב הלמידה השבועי עדיין לא נשמר. אפשר להגדיר אותו בעדכון הפרופיל.</p> : <p className="quiet">תקציב הלמידה השמור: <bdi dir="ltr">{weeklyHours}</bdi> שעות בשבוע.</p>}
@@ -421,27 +444,38 @@ export function ProfilePanel({ profile, weeklyHours, reportEmail, onReload }) {
           <div className="profile-grid">
             {conflicts.length ? (
               <div className="conflict">
-                <p>יש סתירה בין מקורות. השדה נשאר ריק עד שתבחרי.</p>
                 <ul>
                   {conflicts.map((item) => (
-                    <li key={item.field}>{item.field}: {(item.values || []).map(String).join(' / ')}</li>
+                    <li key={item.field}>{conflictCopy(item)}</li>
                   ))}
                 </ul>
               </div>
             ) : null}
-            <label className="field"><span>תעודה</span><input value={form.credential} onChange={(event) => update({ credential: event.target.value })} /></label>
-            <label className="field"><span>תחום לימוד</span><input value={form.field} onChange={(event) => update({ field: event.target.value })} /></label>
-            <label className="field"><span>מוסד</span><input value={form.institution} onChange={(event) => update({ institution: event.target.value })} /></label>
-            <label className="check-line">
-              <input type="checkbox" checked={form.employed} onChange={(event) => update({ employed: event.target.checked })} />
-              <span>יש העסקה כמפתחת תוכנה, לא רק פרויקט או התנסות</span>
-            </label>
-            <label className="field"><span>כישורים מקצועיים, שורה לכל כישור: שם | מקור</span><textarea value={form.professional} onChange={(event) => update({ professional: event.target.value })} rows={5} /></label>
-            <label className="field"><span>פרויקטים, שורה לכל פרויקט: שם | כישורים</span><textarea value={form.projects} onChange={(event) => update({ projects: event.target.value })} rows={5} /></label>
-            <label className="field"><span>כישורים שצוינו, בלי רמת שליטה</span><textarea value={form.stated} onChange={(event) => update({ stated: event.target.value })} rows={4} /></label>
+            <label className="field"><span>תעודה</span><input dir="auto" value={form.credential} onChange={(event) => update({ credential: event.target.value })} /></label>
+            <label className="field"><span>תחום לימוד</span><input dir="auto" value={form.field} onChange={(event) => update({ field: event.target.value })} /></label>
+            <label className="field"><span>מוסד</span><input dir="auto" value={form.institution} onChange={(event) => update({ institution: event.target.value })} /></label>
+            <fieldset className="employment-choice">
+              <legend>האם יש לך ניסיון תעסוקתי כמפתח/ת תוכנה?</legend>
+              <p className="quiet">ניסיון תעסוקתי הוא עבודה בתפקיד פיתוח. פרויקטים, קורסים והתנסות מעשית נשמרים בנפרד, ולא נספרים כאן כהעסקה.</p>
+              <label>
+                <input type="radio" name="employment" value="yes" checked={form.employment === 'yes'} onChange={() => update({ employment: 'yes' })} />
+                <span>כן</span>
+              </label>
+              <label>
+                <input type="radio" name="employment" value="no" checked={form.employment === 'no'} onChange={() => update({ employment: 'no' })} />
+                <span>לא</span>
+              </label>
+              <label>
+                <input type="radio" name="employment" value="unknown" checked={form.employment === 'unknown'} onChange={() => update({ employment: 'unknown' })} />
+                <span>לא ידוע</span>
+              </label>
+            </fieldset>
+            <label className="field"><span>כישורים מקצועיים, שורה לכל כישור: שם | מקור</span><textarea dir="auto" value={form.professional} onChange={(event) => update({ professional: event.target.value })} rows={5} /></label>
+            <label className="field"><span>פרויקטים, שורה לכל פרויקט: שם | כישורים</span><textarea dir="auto" value={form.projects} onChange={(event) => update({ projects: event.target.value })} rows={5} /></label>
+            <label className="field"><span>כישורים שצוינו, בלי רמת שליטה</span><textarea dir="auto" value={form.stated} onChange={(event) => update({ stated: event.target.value })} rows={4} /></label>
             <ul className="source-list">
               {sources.map((source) => {
-                const fromSource = (base?.projects || []).filter((project) => sourceKind(project.source) === source.kind)
+                const fromSource = (base?.projects || []).filter((project) => projectSourceNames(project).some((name) => sourceKind(name) === source.kind))
                 return (
                   <li key={`${source.kind}-${source.analysis_status}`}>
                     <b>{SOURCE_LABEL[source.kind] || source.kind}</b>

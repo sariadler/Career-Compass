@@ -65,8 +65,33 @@ const conflicted = mergeParts([
   { software_developer_employment: true },
   { software_developer_employment: false },
 ])
-assert.equal(conflicted.software_developer_employment, false)
+assert.equal(conflicted.software_developer_employment, null)
 assert.equal(conflicted.conflicts.length, 1)
+const explicitNo = mergeParts([{ software_developer_employment: false }])
+assert.equal(explicitNo.software_developer_employment, false)
+assert.equal(explicitNo.conflicts.length, 0)
+const duplicateProjects = mergeParts([
+  {
+    projects: [{ name: 'Cloud News Aggregator', summary: 'שירות חדשות', skills: ['Python'], source: 'קורות חיים' }],
+    evidence: [{ name: 'Python', evidence_kind: 'project', source: 'Cloud News Aggregator', quote: 'שירות חדשות' }],
+  },
+  {
+    projects: [{ name: 'cloud-news-aggregator', summary: 'A README that names FastAPI.', skills: ['FastAPI', 'Python'], source: 'GitHub', url: 'https://github.com/example/cloud-news-aggregator' }],
+    evidence: [{ name: 'FastAPI', evidence_kind: 'project', source: 'cloud-news-aggregator', quote: 'A README that names FastAPI.' }],
+  },
+])
+assert.equal(duplicateProjects.projects.length, 1)
+assert.equal(duplicateProjects.projects[0].name, 'Cloud News Aggregator')
+assert.deepEqual(duplicateProjects.projects[0].skills, ['Python', 'FastAPI'])
+assert.deepEqual(duplicateProjects.projects[0].sources, ['קורות חיים', 'GitHub'])
+assert.equal(duplicateProjects.projects[0].url, 'https://github.com/example/cloud-news-aggregator')
+assert.equal(duplicateProjects.professional_skills.length, 0)
+assert.equal(duplicateProjects.skill_evidence.length, 2)
+const similarNames = mergeParts([
+  { projects: [{ name: 'News Aggregator', summary: 'פרויקט אחד', skills: ['Python'], source: 'קורות חיים' }] },
+  { projects: [{ name: 'Cloud News Aggregator', summary: 'פרויקט אחר', skills: ['Kafka'], source: 'GitHub' }] },
+])
+assert.equal(similarNames.projects.length, 2)
 const approved = validateApprovedBody({
   ...merged,
   preferences: { roles: ['python', 'nope'], area: 'center', remote: 'required' },
@@ -74,6 +99,10 @@ const approved = validateApprovedBody({
 assert.equal(approved.error, undefined)
 assert.deepEqual(approved.body.preferences.roles, ['python'])
 assert.equal(approved.body.preferences.area, 'center')
+const savedNo = validateApprovedBody({ software_developer_employment: false, projects: [], stated_skills: [], professional_skills: [] })
+assert.equal(savedNo.body.software_developer_employment, false)
+const savedUnknown = validateApprovedBody({ software_developer_employment: null, projects: [], stated_skills: [], professional_skills: [] })
+assert.equal(savedUnknown.body.software_developer_employment, null)
 
 const readable = humanTextFromCode('const x = `flex items-center`; const y = `I’m a Computer Science graduate in Israel, looking for a junior role.`;')
 assert.equal(readable.includes('Computer Science'), true)

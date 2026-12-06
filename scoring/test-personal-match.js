@@ -107,6 +107,17 @@ const zeroYears = scorePersonalMatch(item({
   }),
 }), synthetic);
 assert.strictEqual(zeroYears.personal_match.components.experience.points, 20);
+const pythonMatch = scorePersonalMatch(item(), synthetic);
+assert.ok(pythonMatch.personal_match.matched_skills.some((skill) => skill.name === 'Python' && skill.evidence_kind === 'project'));
+const duplicatedProjects = scorePersonalMatch(item(), {
+  ...synthetic,
+  projects: [
+    { name: 'Cloud News Aggregator', skills: ['Python'] },
+    { name: 'cloud-news-aggregator', skills: ['Python'] },
+  ],
+});
+assert.strictEqual(duplicatedProjects.personal_match.score, pythonMatch.personal_match.score);
+assert.ok(duplicatedProjects.personal_match.matched_skills.every((skill) => skill.evidence_kind !== 'professional'));
 
 const descriptions = {};
 for (let index = 1; index <= 10; index += 1) {

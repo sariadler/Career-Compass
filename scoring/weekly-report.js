@@ -32,6 +32,28 @@ function validateReportEmail(value) {
   return { email }
 }
 
+function ltrInline(value) {
+  return `<span dir="ltr" lang="en" style="direction:ltr; unicode-bidi:isolate; display:inline-block; text-align:left;">${escapeHtml(value)}</span>`
+}
+
+function ltrBlock(value, extra = '') {
+  return `<div dir="ltr" lang="en" style="direction:ltr; unicode-bidi:isolate; text-align:right;${extra}">${escapeHtml(value)}</div>`
+}
+
+function rtlText(value) {
+  const text = String(value ?? '')
+  const pattern = /[A-Za-z][A-Za-z0-9+#./_-]*(?:[ &][A-Za-z][A-Za-z0-9+#./_-]*)*/g
+  let html = ''
+  let last = 0
+  for (const match of text.matchAll(pattern)) {
+    html += escapeHtml(text.slice(last, match.index))
+    html += ltrInline(match[0])
+    last = match.index + match[0].length
+  }
+  html += escapeHtml(text.slice(last))
+  return html
+}
+
 function renderWeeklyReport(report) {
   const data = report && typeof report === 'object' ? report : {}
   const counts = data.counts || {}
@@ -56,35 +78,35 @@ function renderWeeklyReport(report) {
         ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener" style="color:#0F5E56;font-weight:700;">למשרה</a>`
         : '<span style="color:#5C6970;">אין קישור שמור</span>'
       return `<tr>
-        <td style="padding:14px 0;border-top:1px solid #E6E1D8;">
-          <div style="font-size:18px;line-height:1.4;color:#102F33;font-weight:700;">${escapeHtml(job.title)}</div>
-          <div style="margin-top:4px;color:#182124;">${escapeHtml(job.company)}</div>
-          <div style="margin-top:8px;color:#102F33;">ציון התאמה <b>${escapeHtml(job.score)}</b> מתוך 100. ${linkHtml}</div>
+        <td dir="rtl" align="right" style="padding:14px 0;border-top:1px solid #E6E1D8;direction:rtl;text-align:right;">
+          ${ltrBlock(job.title, 'font-size:18px;line-height:1.4;color:#102F33;font-weight:700;')}
+          ${ltrBlock(job.company, 'margin-top:4px;color:#182124;')}
+          <div dir="rtl" style="margin-top:8px;color:#102F33;direction:rtl;text-align:right;">ציון התאמה ${ltrInline(job.score)} מתוך 100. ${linkHtml}</div>
         </td>
       </tr>`
     }).join('')
-    : `<tr><td style="padding:14px 0;color:#182124;">אין כרגע שלוש משרות עם ציון מאומת להצגה. לא הושלמו משרות חסרות.</td></tr>`
+    : `<tr><td dir="rtl" align="right" style="padding:14px 0;color:#182124;direction:rtl;text-align:right;">אין כרגע שלוש משרות עם ציון מאומת להצגה. לא הושלמו משרות חסרות.</td></tr>`
 
   const skillRows = skills.length
-    ? skills.map((skill) => `<li style="margin:0 0 8px;">${escapeHtml(skill.name)} · ${escapeHtml(skill.job_count)} משרות במדגם השמור</li>`).join('')
-    : '<li style="margin:0;">במשרות הרלוונטיות השמורות לא נמצאה רשימת כישורים להצגה.</li>'
+    ? skills.map((skill) => `<li dir="rtl" style="margin:0 0 8px;direction:rtl;text-align:right;">${ltrInline(skill.name)} · ${ltrInline(skill.job_count)} משרות במדגם השמור</li>`).join('')
+    : '<li dir="rtl" style="margin:0;direction:rtl;text-align:right;">במשרות הרלוונטיות השמורות לא נמצאה רשימת כישורים להצגה.</li>'
 
   const missionRows = missions.length
     ? missions.map((mission) => {
       const resources = list(mission.resources).map((resource) => {
         const link = httpsUrl(resource && resource.url)
         if (!link || !resource.name) return ''
-        return `<div style="margin-top:6px;"><a href="${escapeHtml(link)}" target="_blank" rel="noopener" style="color:#0F5E56;">${escapeHtml(resource.name)}</a></div>`
+        return `<div dir="rtl" style="margin-top:6px;direction:rtl;text-align:right;"><a href="${escapeHtml(link)}" dir="ltr" target="_blank" rel="noopener" style="color:#0F5E56;direction:ltr;unicode-bidi:isolate;">${ltrInline(resource.name)}</a></div>`
       }).join('')
       const hours = numberOrNull(mission.hours)
       const hoursText = hours == null ? 'אין הערכת שעות שמורה לכישור הזה.' : `הערכת התרגול הראשון: ${hours} שעות. זו הנחה, לא מדידה.`
-      return `<tr><td style="padding:12px 0;border-top:1px solid #E6E1D8;">
-        <div style="font-weight:700;color:#102F33;">${escapeHtml(mission.skill || 'כישור בלי שם שמור')}</div>
-        <div style="margin-top:4px;">${escapeHtml(hoursText)}</div>
-        ${resources || '<div style="margin-top:6px;color:#5C6970;">אין מקור למידה מאומת לכישור הזה, ולכן לא נוסף קישור.</div>'}
+      return `<tr><td dir="rtl" align="right" style="padding:12px 0;border-top:1px solid #E6E1D8;direction:rtl;text-align:right;">
+        ${mission.skill ? ltrBlock(mission.skill, 'font-weight:700;color:#102F33;') : '<div dir="rtl" style="font-weight:700;color:#102F33;direction:rtl;text-align:right;">כישור בלי שם שמור</div>'}
+        <div dir="rtl" style="margin-top:4px;direction:rtl;text-align:right;">${rtlText(hoursText)}</div>
+        ${resources || '<div dir="rtl" style="margin-top:6px;color:#5C6970;direction:rtl;text-align:right;">אין מקור למידה מאומת לכישור הזה, ולכן לא נוסף קישור.</div>'}
       </td></tr>`
     }).join('')
-    : '<tr><td style="padding:12px 0;">לא נשמרה המלצת למידה לשבוע הזה.</td></tr>'
+    : '<tr><td dir="rtl" align="right" style="padding:12px 0;direction:rtl;text-align:right;">לא נשמרה המלצת למידה לשבוע הזה.</td></tr>'
 
   const budgetHours = numberOrNull(budget.hours)
   const scheduled = numberOrNull(budget.scheduled_hours)
@@ -95,19 +117,21 @@ function renderWeeklyReport(report) {
   const steps = practice ? list(practice.steps) : []
   const practiceHours = practice ? numberOrNull(practice.estimated_hours) : null
   const practiceHtml = practice && practice.goal
-    ? `<p style="margin:0 0 8px;">${escapeHtml(practice.goal)}</p>
-      ${steps.length ? `<ol style="margin:0;padding:0 18px 0 0;">${steps.map((step) => `<li style="margin:0 0 6px;">${escapeHtml(step)}</li>`).join('')}</ol>` : ''}
-      <p style="margin:8px 0 0;">${practiceHours == null ? 'אין הערכת זמן שמורה למשימה.' : `הערכת המשימה: ${practiceHours} שעות, והן כלולות בהערכת הכישור הראשון ולא נספרות שוב.`}</p>`
-    : '<p style="margin:0;">לא נשמרה משימה מעשית לשבוע הזה.</p>'
+    ? `<p dir="rtl" style="margin:0 0 8px;direction:rtl;text-align:right;">${rtlText(practice.goal)}</p>
+      ${steps.length ? `<ol dir="rtl" style="margin:0;padding:0 18px 0 0;direction:rtl;text-align:right;">${steps.map((step) => `<li dir="rtl" style="margin:0 0 6px;direction:rtl;text-align:right;">${rtlText(step)}</li>`).join('')}</ol>` : ''}
+      <p dir="rtl" style="margin:8px 0 0;direction:rtl;text-align:right;">${practiceHours == null ? 'אין הערכת זמן שמורה למשימה.' : `הערכת המשימה: ${ltrInline(practiceHours)} שעות, והן כלולות בהערכת הכישור הראשון ולא נספרות שוב.`}</p>`
+    : '<p dir="rtl" style="margin:0;direction:rtl;text-align:right;">לא נשמרה משימה מעשית לשבוע הזה.</p>'
 
   const earlier = list(progress.earlier).filter((item) => item && item.skill && item.completed === true)
   const currentSkill = progress.current_skill || (practice && list(practice.skills)[0]) || ''
+  const skillMark = currentSkill ? ` ב-${ltrInline(currentSkill)}` : ''
   const progressHtml = progress.current_completed === true
-    ? `<p style="margin:0;">המשימה הנוכחית${currentSkill ? ` ב-${escapeHtml(currentSkill)}` : ''} סומנה כבוצעה. הסימון אינו הוכחה לשליטה, וציון ההתאמה לא משתנה.</p>`
-    : `<p style="margin:0;">למשימה של השבוע${currentSkill ? ` ב-${escapeHtml(currentSkill)}` : ''} אין סימון השלמה.</p>
-      ${earlier.length ? `<p style="margin:8px 0 0;">בהיסטוריה סומן תרגול קודם כבוצע: ${earlier.map((item) => escapeHtml(item.skill)).join(', ')}. זה לא חל על המשימה הנוכחית.</p>` : ''}`
+    ? `<p dir="rtl" style="margin:0;direction:rtl;text-align:right;">המשימה הנוכחית${skillMark} סומנה כבוצעה. הסימון אינו הוכחה לשליטה, וציון ההתאמה לא משתנה.</p>`
+    : `<p dir="rtl" style="margin:0;direction:rtl;text-align:right;">למשימה של השבוע${skillMark} אין סימון השלמה.</p>
+      ${earlier.length ? `<p dir="rtl" style="margin:8px 0 0;direction:rtl;text-align:right;">בהיסטוריה סומן תרגול קודם כבוצע: ${ltrInline(earlier.map((item) => item.skill).join(', '))}. זה לא חל על המשימה הנוכחית.</p>` : ''}`
 
   const subject = `מצפן קריירה · הדוח השבועי ${range}`
+  const cell = 'direction:rtl;text-align:right;'
   const html = `<!doctype html>
 <html lang="he" dir="rtl">
 <head>
@@ -115,34 +139,34 @@ function renderWeeklyReport(report) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(subject)}</title>
 </head>
-<body style="margin:0;padding:0;background:#F8F7F3;color:#182124;font-family:Arial,Helvetica,sans-serif;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F8F7F3;">
-    <tr><td align="center" style="padding:24px 12px;">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#FFFFFF;border-radius:18px;overflow:hidden;">
-        <tr><td style="background:#102F33;color:#F8F7F3;padding:28px 16px;">
-          <div style="font-size:13px;letter-spacing:0.08em;">CAREER COMPASS</div>
-          <h1 style="margin:8px 0 0;font-size:28px;line-height:1.3;font-weight:700;">הדוח השבועי</h1>
-          <p style="margin:8px 0 0;font-size:16px;line-height:1.5;">${escapeHtml(range)}, שעון ישראל. זה סיכום של מה שנשמר במצפן, לא תמונה של שוק העבודה.</p>
+<body lang="he" dir="rtl" style="margin:0;padding:0;background:#F8F7F3;color:#182124;font-family:Arial,Helvetica,sans-serif;direction:rtl;text-align:right;-webkit-text-size-adjust:100%;">
+  <table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="0" style="background:#F8F7F3;direction:rtl;text-align:right;">
+    <tr><td dir="rtl" align="center" style="padding:24px 12px;direction:rtl;text-align:center;">
+      <table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#FFFFFF;border-radius:18px;overflow:hidden;direction:rtl;text-align:right;">
+        <tr><td dir="rtl" align="right" style="background:#102F33;color:#F8F7F3;padding:28px 16px;${cell}">
+          <div dir="ltr" lang="en" style="direction:ltr;text-align:right;font-size:13px;letter-spacing:0.08em;">CAREER COMPASS</div>
+          <h1 dir="rtl" style="margin:8px 0 0;font-size:28px;line-height:1.3;font-weight:700;${cell}">הדוח השבועי</h1>
+          <p dir="rtl" style="margin:8px 0 0;font-size:16px;line-height:1.5;${cell}">${escapeHtml(range)}, שעון ישראל. זה סיכום של מה שנשמר במצפן, לא תמונה של שוק העבודה.</p>
         </td></tr>
-        <tr><td style="padding:8px 16px 24px;">
-          <div style="padding:16px 0 0;"><div style="font-size:28px;color:#102F33;font-weight:700;">${collected == null ? '—' : collected}</div><div>משרות חדשות שנשמרו</div></div>
-          <div style="padding:16px 0 0;"><div style="font-size:28px;color:#102F33;font-weight:700;">${relevant == null ? '—' : relevant}</div><div>משרות רלוונטיות במסלול</div></div>
-          <div style="padding:16px 0 0;"><div style="font-size:28px;color:#102F33;font-weight:700;">${scored == null ? '—' : scored}</div><div>קיבלו ציון מאומת</div></div>
-          <p style="margin:16px 0 0;font-size:14px;line-height:1.5;color:#5C6970;">ציון ההתאמה משווה את הפרופיל המאושר אל דרישות שנמצאו במשרה. הוא אינו סיכוי להתקבל לעבודה.</p>
-          <h2 style="margin:28px 0 0;font-size:20px;color:#102F33;">שלוש ההתאמות הגבוהות</h2>
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${jobRows}</table>
-          <h2 style="margin:28px 0 8px;font-size:20px;color:#102F33;">כישורים שחזרו במדגם הרלוונטי</h2>
-          <ul style="margin:0;padding:0 18px 0 0;line-height:1.5;">${skillRows}</ul>
-          <p style="margin:8px 0 0;font-size:14px;line-height:1.5;color:#5C6970;">הספירה היא מתוך המשרות הרלוונטיות שנשמרו. מדגם קטן אינו מייצג את שוק העבודה.</p>
-          <h2 style="margin:28px 0 0;font-size:20px;color:#102F33;">הלמידה של השבוע</h2>
-          <p style="margin:8px 0 0;line-height:1.5;">${escapeHtml(budgetText)}</p>
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${missionRows}</table>
-          <h2 style="margin:28px 0 8px;font-size:20px;color:#102F33;">המשימה המעשית</h2>
+        <tr><td dir="rtl" align="right" style="padding:8px 16px 24px;${cell}">
+          <div dir="rtl" style="padding:16px 0 0;${cell}"><div dir="ltr" style="direction:ltr;text-align:right;font-size:28px;color:#102F33;font-weight:700;">${collected == null ? '—' : ltrInline(collected)}</div><div dir="rtl" style="${cell}">משרות חדשות שנשמרו</div></div>
+          <div dir="rtl" style="padding:16px 0 0;${cell}"><div dir="ltr" style="direction:ltr;text-align:right;font-size:28px;color:#102F33;font-weight:700;">${relevant == null ? '—' : ltrInline(relevant)}</div><div dir="rtl" style="${cell}">משרות רלוונטיות במסלול</div></div>
+          <div dir="rtl" style="padding:16px 0 0;${cell}"><div dir="ltr" style="direction:ltr;text-align:right;font-size:28px;color:#102F33;font-weight:700;">${scored == null ? '—' : ltrInline(scored)}</div><div dir="rtl" style="${cell}">קיבלו ציון מאומת</div></div>
+          <p dir="rtl" style="margin:16px 0 0;font-size:14px;line-height:1.5;color:#5C6970;${cell}">ציון ההתאמה משווה את הפרופיל המאושר אל דרישות שנמצאו במשרה. הוא אינו סיכוי להתקבל לעבודה.</p>
+          <h2 dir="rtl" style="margin:28px 0 0;font-size:20px;color:#102F33;${cell}">שלוש ההתאמות הגבוהות</h2>
+          <table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="0" style="direction:rtl;text-align:right;">${jobRows}</table>
+          <h2 dir="rtl" style="margin:28px 0 8px;font-size:20px;color:#102F33;${cell}">כישורים שחזרו במדגם הרלוונטי</h2>
+          <ul dir="rtl" style="margin:0;padding:0 18px 0 0;line-height:1.5;direction:rtl;text-align:right;">${skillRows}</ul>
+          <p dir="rtl" style="margin:8px 0 0;font-size:14px;line-height:1.5;color:#5C6970;${cell}">הספירה היא מתוך המשרות הרלוונטיות שנשמרו. מדגם קטן אינו מייצג את שוק העבודה.</p>
+          <h2 dir="rtl" style="margin:28px 0 0;font-size:20px;color:#102F33;${cell}">הלמידה של השבוע</h2>
+          <p dir="rtl" style="margin:8px 0 0;line-height:1.5;${cell}">${rtlText(budgetText)}</p>
+          <table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="0" style="direction:rtl;text-align:right;">${missionRows}</table>
+          <h2 dir="rtl" style="margin:28px 0 8px;font-size:20px;color:#102F33;${cell}">המשימה המעשית</h2>
           ${practiceHtml}
-          <h2 style="margin:28px 0 8px;font-size:20px;color:#102F33;">התקדמות</h2>
+          <h2 dir="rtl" style="margin:28px 0 8px;font-size:20px;color:#102F33;${cell}">התקדמות</h2>
           ${progressHtml}
         </td></tr>
-        <tr><td style="padding:16px 16px 24px;color:#5C6970;font-size:13px;line-height:1.5;">Career Compass. השלמת תרגול אינה מעדכנת את ציון ההתאמה.</td></tr>
+        <tr><td dir="rtl" align="right" style="padding:16px 16px 24px;color:#5C6970;font-size:13px;line-height:1.5;${cell}">${ltrInline('Career Compass')}. השלמת תרגול אינה מעדכנת את ציון ההתאמה.</td></tr>
       </table>
     </td></tr>
   </table>

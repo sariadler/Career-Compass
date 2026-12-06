@@ -328,10 +328,12 @@ function experienceDecision(analysis, profile) {
   const gaps = [];
   const minimum = years.status === 'stated' ? years.minimum : null;
   const seniorStated = seniority && seniority.status === 'stated' && SENIOR_LEVELS.has(seniority.value);
-  const noDeveloperEmployment = profile.software_developer_employment === false;
-  const employmentText = noDeveloperEmployment
-    ? 'בפרופיל אין העסקה כמפתחת תוכנה'
-    : 'בפרופיל יש העסקה כמפתחת תוכנה';
+  const employmentAnswer = profile.software_developer_employment;
+  const employmentText = employmentAnswer === false
+    ? 'בפרופיל צוין שאין ניסיון תעסוקתי כמפתחת תוכנה'
+    : employmentAnswer === true
+      ? 'בפרופיל צוין ניסיון תעסוקתי כמפתחת תוכנה'
+      : 'בפרופיל לא צוין אם יש ניסיון תעסוקתי כמפתחת תוכנה';
   const hasProjects = Array.isArray(profile.projects) && profile.projects.length > 0;
   if (years.status === 'unclear') {
     return {

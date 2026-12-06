@@ -35,6 +35,7 @@
 
 html {
   background: var(--ivory);
+  direction: rtl;
 }
 
 body {
@@ -638,8 +639,10 @@ svg {
 
 .meter-fill {
   height: 100%;
+  margin-inline-end: auto;
   border-radius: inherit;
   background: var(--mint-ink);
+  transform-origin: inline-end;
 }
 
 .meter.is-empty {
@@ -1485,6 +1488,32 @@ svg {
   background: var(--white);
   color: var(--graphite);
   padding: 0.65rem 0.75rem;
+  text-align: start;
+}
+
+.field input[dir="ltr"] {
+  direction: ltr;
+  text-align: left;
+}
+
+.employment-choice {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.employment-choice legend {
+  font-weight: 700;
+}
+
+.employment-choice label {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+  font-weight: 650;
 }
 
 .choice-grid {
@@ -1555,6 +1584,7 @@ svg {
   }
 
   .conflict,
+  .employment-choice,
   .field:has(textarea),
   .source-list {
     grid-column: 1 / -1;

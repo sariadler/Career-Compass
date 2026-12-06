@@ -16,7 +16,13 @@ const rendered = renderWeeklyReport({
 })
 
 assert.strictEqual(rendered.subject.includes('30.11.2026'), true)
+assert.strictEqual(rendered.html.includes('lang="he"'), true)
 assert.strictEqual(rendered.html.includes('dir="rtl"'), true)
+assert.strictEqual(rendered.html.includes('direction:rtl'), true)
+assert.strictEqual(rendered.html.includes('text-align:right'), true)
+assert.strictEqual(rendered.html.includes('dir="ltr" lang="en" style="direction:ltr; unicode-bidi:isolate; text-align:right;font-size:18px;line-height:1.4;color:#102F33;font-weight:700;">Junior Developer'), true)
+assert.strictEqual(rendered.html.includes('text-align:right;margin-top:4px;color:#182124;">Example Co'), true)
+assert.strictEqual(rendered.html.includes('>React<'), true)
 assert.strictEqual(rendered.html.includes('אינו סיכוי להתקבל'), true)
 assert.strictEqual(rendered.html.includes('אינו מייצג את שוק העבודה'), true)
 assert.strictEqual(rendered.html.includes('https://example.com/jobs/1'), true)

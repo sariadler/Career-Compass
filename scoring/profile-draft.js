@@ -190,6 +190,63 @@ function dedupeSkills(items, kind) {
   return [...byName.values()]
 }
 
+function readableNameScore(name) {
+  const text = String(name || '')
+  if (/[A-Z]/.test(text) || text.includes(' ')) return 2
+  if (/[._-]/.test(text)) return 0
+  return 1
+}
+
+function unionList(items) {
+  const seen = new Set()
+  const kept = []
+  for (const item of items) {
+    const key = skillKey(item)
+    if (!key || seen.has(key)) continue
+    seen.add(key)
+    kept.push(clip(item, 80))
+  }
+  return kept
+}
+
+function projectSources(project) {
+  const values = Array.isArray(project.sources) && project.sources.length ? project.sources : [project.source]
+  return values.map((source) => clip(source, 120)).filter(Boolean)
+}
+
+function sameProjectGroup(group, project) {
+  const nameKey = projectKey(project.name)
+  if (nameKey && group.nameKey === nameKey) return true
+  const summaryKey = projectKey(project.summary)
+  return Boolean(summaryKey && summaryKey.length >= 40 && group.summaryKey === summaryKey)
+}
+
+function mergeProjectGroup(items) {
+  const name = items
+    .map((item) => item.name)
+    .filter(Boolean)
+    .sort((left, right) => readableNameScore(right) - readableNameScore(left) || String(right).length - String(left).length)[0]
+  const named = items.find((item) => item.name === name) || items[0]
+  const summary = items
+    .map((item) => item.summary || '')
+    .sort((left, right) => right.length - left.length)[0] || ''
+  const sources = []
+  for (const source of items.flatMap(projectSources)) {
+    if (!sources.includes(source)) sources.push(source)
+  }
+  return {
+    name,
+    summary,
+    url: items.map((item) => item.url).find(Boolean) || '',
+    evidence_kind: named.evidence_kind || 'practical',
+    skills: unionList(items.flatMap((item) => item.skills || [])),
+    repository_language: items.map((item) => item.repository_language).find(Boolean) || '',
+    source: sources.join(', ') || 'profile',
+    sources,
+    evidence_note: items.map((item) => item.evidence_note).find(Boolean) || '',
+  }
+}
+
 function mergeParts(parts) {
   const professional = []
   const projects = []
@@ -197,17 +254,16 @@ function mergeParts(parts) {
   const evidence = []
   const conflicts = []
   let employment = null
+  let employmentSeen = false
+  let employmentConflict = false
   let education = null
   for (const part of parts) {
     if (!part) continue
     if (typeof part.software_developer_employment === 'boolean') {
-      if (employment === null) employment = part.software_developer_employment
-      else if (employment !== part.software_developer_employment) {
-        conflicts.push({
-          field: 'software_developer_employment',
-          values: [employment, part.software_developer_employment],
-        })
-      }
+      if (!employmentSeen) {
+        employment = part.software_developer_employment
+        employmentSeen = true
+      } else if (employment !== part.software_developer_employment) employmentConflict = true
     }
     if (part.education && part.education.field) {
       if (!education) education = part.education
@@ -220,19 +276,25 @@ function mergeParts(parts) {
     stated.push(...(part.stated_skills || []).map((name) => ({ name })))
     evidence.push(...(part.evidence || []))
   }
+  if (employmentConflict) {
+    conflicts.push({ field: 'software_developer_employment', values: [true, false] })
+    employment = null
+  }
   const professionalKept = dedupeSkills(professional, 'professional')
   const professionalKeys = new Set(professionalKept.map((item) => skillKey(item.name)))
-  const projectSkills = []
-  const seenProjects = new Set()
-  const seenSummaries = new Set()
-  const projectKept = []
+  const groups = []
   for (const project of projects) {
     const key = projectKey(project.name)
+    if (!key) continue
+    const group = groups.find((item) => sameProjectGroup(item, project))
     const summaryKey = projectKey(project.summary)
-    if (!key || seenProjects.has(key) || (summaryKey && seenSummaries.has(summaryKey))) continue
-    seenProjects.add(key)
-    if (summaryKey) seenSummaries.add(summaryKey)
-    projectKept.push(project)
+    if (!group) {
+      groups.push({ nameKey: key, summaryKey: summaryKey.length >= 40 ? summaryKey : '', items: [project] })
+    } else group.items.push(project)
+  }
+  const projectKept = groups.map((group) => mergeProjectGroup(group.items))
+  const projectSkills = []
+  for (const project of projectKept) {
     for (const skill of project.skills || []) {
       if (!professionalKeys.has(skillKey(skill))) projectSkills.push({ name: skill })
     }
@@ -246,15 +308,21 @@ function mergeParts(parts) {
     seenStated.add(key)
     statedKept.push(item.name)
   }
+  const seenEvidence = new Set()
+  const evidenceKept = []
+  for (const row of evidence.filter(Boolean)) {
+    const key = [skillKey(row.name), row.evidence_kind, skillKey(row.quote), skillKey(row.source)].join('|')
+    if (seenEvidence.has(key)) continue
+    seenEvidence.add(key)
+    evidenceKept.push(row)
+  }
   return {
     education,
-    software_developer_employment: conflicts.some((item) => item.field === 'software_developer_employment')
-      ? false
-      : employment === true,
+    software_developer_employment: employment,
     professional_skills: professionalKept.map(({ name, source }) => ({ name, source: source || 'profile' })),
     projects: projectKept,
     stated_skills: statedKept,
-    skill_evidence: evidence.filter(Boolean).slice(0, 80),
+    skill_evidence: evidenceKept.slice(0, 80),
     conflicts,
   }
 }
@@ -263,7 +331,9 @@ function validateApprovedBody(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return { error: 'invalid_profile' }
   const body = { ...input }
   body.preferences = defaultPreferences(body)
-  body.software_developer_employment = body.software_developer_employment === true
+  if (body.software_developer_employment !== true && body.software_developer_employment !== false) {
+    body.software_developer_employment = null
+  }
   body.professional_skills = asList(body.professional_skills).slice(0, 80).map((item) => ({
     name: clip(item && item.name, 80),
     source: clip(item && item.source, 120) || 'profile',
