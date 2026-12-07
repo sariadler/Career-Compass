@@ -6,6 +6,11 @@ function Ltr({ children, className }) {
       {children}
     </bdi>;
 }
+function RightEng({ children, className }) {
+  return <span dir="ltr" className={cn("flex w-full min-w-0 justify-end", className)}>
+      <span className="min-w-0 max-w-full truncate">{children}</span>
+    </span>;
+}
 function ScoreText({ score, className, meter = false }) {
   if (score === null) return <span className={cn("text-muted-foreground", className)}>אין ציון</span>;
   const figure = <Ltr className={cn("tabular-nums", className)}>
@@ -13,9 +18,9 @@ function ScoreText({ score, className, meter = false }) {
       <span className="text-muted-foreground">/100</span>
     </Ltr>;
   if (!meter) return figure;
-  return <span className="inline-flex min-w-16 flex-col items-end gap-1">
+  return <span className="inline-flex w-16 shrink-0 flex-col items-end gap-1">
       {figure}
-      <span aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-secondary">
+      <span aria-hidden className="h-1 w-16 overflow-hidden rounded-full bg-secondary">
         <span className="block h-full rounded-full bg-accent/80" style={{ width: `${Math.max(0, Math.min(100, score))}%` }} />
       </span>
     </span>;
@@ -185,6 +190,7 @@ export {
   EmptyNote,
   FitBadge,
   Ltr,
+  RightEng,
   PriorityTag,
   ScoreRing,
   ScoreText,

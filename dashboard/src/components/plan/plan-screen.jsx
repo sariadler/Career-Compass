@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowUpLeft, BookOpen, CircleCheck, Flag, MapPin, Target } f
 import { useCompass } from "@/components/compass-provider";
 import { CompassMark } from "@/components/shared/brand";
 import { CompletionButton } from "@/components/shared/completion-button";
-import { Collapsible, Ltr, PriorityTag } from "@/components/shared/primitives";
+import { Collapsible, Ltr, PriorityTag, RightEng } from "@/components/shared/primitives";
 import { futureDirections, jobKey, sortedMissions } from "@/lib/derive";
 import { exclusionReason, isHttps } from "@/lib/labels";
 import { cn } from "@/lib/utils";
@@ -67,9 +67,9 @@ function PlanScreen() {
     to={`/matches?job=${encodeURIComponent(jobKey(j))}`}
     className="flex min-h-12 items-center justify-between gap-3 rounded-xl border bg-card px-4 py-2.5 hover:border-primary/30"
   >
-                          <span className="flex min-w-0 flex-col">
-                            <Ltr className="truncate text-sm font-medium text-primary">{j.title}</Ltr>
-                            <Ltr className="text-xs text-muted-foreground">{j.company}</Ltr>
+                          <span className="flex min-w-0 flex-1 flex-col">
+                            <RightEng className="text-sm font-medium text-primary">{j.title}</RightEng>
+                            <RightEng className="text-xs text-muted-foreground">{j.company}</RightEng>
                           </span>
                           <ArrowLeft aria-hidden className="size-4 shrink-0 text-muted-foreground" />
                         </Link>
@@ -220,8 +220,8 @@ function Milestone({ mission: m, index, challengeGoal }) {
             <Ltr>{m.skill}</Ltr>
           </h3>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            {m.job_count == null ? "\u05D4\u05D5\u05D0 \u05D1\u05E1\u05D3\u05E8 \u05D4\u05DC\u05DE\u05D9\u05D3\u05D4 \u05E9\u05E0\u05E9\u05DE\u05E8." : <>\u05E0\u05D1\u05D7\u05E8 \u05DB\u05D9 \u05D4\u05D5\u05D0 \u05D7\u05E1\u05E8 \u05D1-<Ltr className="font-semibold text-primary">{m.job_count}</Ltr> \u05DE\u05E9\u05E8\u05D5\u05EA \u05E8\u05DC\u05D5\u05D5\u05E0\u05D8\u05D9\u05D5\u05EA, \u05D5\u05E0\u05DE\u05E6\u05D0 \u05D1\u05DE\u05E7\u05D5\u05DD{" "}
-            <Ltr className="font-semibold text-primary">{m.career_roi.personal_rank}</Ltr> \u05D1\u05E1\u05D3\u05E8 \u05D4\u05E2\u05D3\u05D9\u05E4\u05D5\u05EA \u05D4\u05D0\u05D9\u05E9\u05D9.</>}
+            {m.job_count == null ? "הוא בסדר הלמידה שנשמר." : <>נבחר כי הוא חסר ב-<Ltr className="font-semibold text-primary">{m.job_count}</Ltr> משרות רלוונטיות, ונמצא במקום{" "}
+            <Ltr className="font-semibold text-primary">{m.career_roi.personal_rank}</Ltr> בסדר העדיפות האישי.</>}
           </p>
           {showTask && <p className="text-sm leading-relaxed text-foreground">משימה: {m.task_he}</p>}
         </div>

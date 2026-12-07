@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import { Briefcase, GraduationCap, LoaderCircle, Plus, Sparkles, TriangleAlert, Trash2 } from "lucide-react";
 import { useCompass } from "@/components/compass-provider";
 import { Ltr, StatusMessage } from "@/components/shared/primitives";
-import { sourceContributed, sourceKindLabel, sourceStatusLabel } from "@/lib/labels";
+import { sourceContributed, sourceDetail, sourceKindLabel } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { ChipEditor, inputCls, labelCls, PreferenceFields, SourceIcon } from "./profile-fields";
 function Block({ title, icon, children, description }) {
@@ -74,7 +74,7 @@ function ProfileReview({ initial, fromAnalysis, onSaved }) {
                     <SourceIcon kind={s.kind} />
                     <Ltr>{sourceKindLabel[s.kind]}</Ltr>
                   </span>
-                  <span className="text-xs font-medium text-brand">{sourceStatusLabel[s.analysis_status]}</span>
+                  {sourceDetail(s.kind, s.analysis_status) && <span className="text-xs font-medium text-brand">{sourceDetail(s.kind, s.analysis_status)}</span>}
                 </div>
                 {s.note && <p className="text-xs text-muted-foreground">{s.note}</p>}
                 {s.projects_added && s.projects_added.length > 0 && <p className="text-xs text-primary">
@@ -87,7 +87,7 @@ function ProfileReview({ initial, fromAnalysis, onSaved }) {
                     <SourceIcon kind={s.kind} />
                     <Ltr>{sourceKindLabel[s.kind]}</Ltr>
                   </span>
-                  <span className="text-xs text-muted-foreground">{sourceStatusLabel[s.analysis_status]}</span>
+                  {sourceDetail(s.kind, s.analysis_status) && <span className="text-xs text-muted-foreground">{sourceDetail(s.kind, s.analysis_status)}</span>}
                 </div>
                 {s.note && <p className="text-xs text-muted-foreground">{s.note}</p>}
               </div>)}

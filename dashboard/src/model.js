@@ -117,8 +117,11 @@ export function reasonLabel(reason) {
     not_suitable: 'אינה מתאימה לתחילת הדרך',
     no_personal_score: 'אין ציון אישי',
     outside_area: 'מחוץ לאזור שנבחר',
+    latest_description_without_score: 'לתיאור האחרון אין ציון שמור',
+    latest_description_without_analysis: 'לתיאור האחרון אין ניתוח שמור',
+    description_missing: 'לא נשמר תיאור למשרה',
   }
-  return labels[reason] || 'סיבה שמורה'
+  return labels[reason] || 'לא נשמר פירוט לסיבת ההחרגה'
 }
 
 export function priorityLabel(priority) {

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Search } from "lucide-react";
 import { useCompass } from "@/components/compass-provider";
-import { EmptyNote, Ltr, ScoreText, StatusDot } from "@/components/shared/primitives";
+import { EmptyNote, Ltr, RightEng, ScoreText, StatusDot } from "@/components/shared/primitives";
 import { jobKey, jobScore, jobStatus, statusCounts } from "@/lib/derive";
 import { statusLabel } from "@/lib/labels";
 import { cn } from "@/lib/utils";
@@ -66,7 +66,7 @@ function MatchesScreen() {
             <label htmlFor="job-search" className="sr-only">
               חיפוש לפי חברה, תפקיד או כישור
             </label>
-            <Search aria-hidden className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted-foreground" />
+            <Search aria-hidden className="pointer-events-none absolute inset-y-0 right-3 my-auto size-4 text-muted-foreground" />
             <input
     id="job-search"
     type="search"
@@ -74,7 +74,7 @@ function MatchesScreen() {
     value={q}
     onChange={(e) => update({ q: e.target.value })}
     placeholder="חיפוש לפי חברה, תפקיד או כישור"
-    className="min-h-12 w-full rounded-xl border border-input bg-card ps-10 pe-3 text-sm placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+    className="min-h-12 w-full rounded-xl border border-input bg-card pr-10 pl-3 text-right text-sm placeholder:text-right placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
   />
           </div>
 
@@ -113,7 +113,7 @@ function MatchesScreen() {
 
           {visible.length === 0 ? <EmptyNote>
               {filter === "potential" && !q ? "\u05D0\u05D9\u05DF \u05DB\u05D0\u05DF \u05DE\u05E9\u05E8\u05D4 \u05E4\u05D5\u05D8\u05E0\u05E6\u05D9\u05D0\u05DC\u05D9\u05EA. \u05D0\u05DC\u05D4 \u05DE\u05E9\u05E8\u05D5\u05EA \u05E9\u05E0\u05D0\u05E1\u05E4\u05D5, \u05DC\u05D0 \u05D4\u05D5\u05D7\u05E8\u05D2\u05D5, \u05D5\u05E2\u05D3\u05D9\u05D9\u05DF \u05DC\u05D0 \u05E2\u05DC \u05D4\u05DE\u05E1\u05DC\u05D5\u05DC \u05D4\u05E9\u05D1\u05D5\u05E2\u05D9." : "\u05D0\u05D9\u05DF \u05DE\u05E9\u05E8\u05D4 \u05E9\u05DE\u05D5\u05E8\u05D4 \u05E9\u05DE\u05EA\u05D0\u05D9\u05DE\u05D4 \u05DC\u05D7\u05D9\u05E4\u05D5\u05E9 \u05D0\u05D5 \u05DC\u05E1\u05D9\u05E0\u05D5\u05DF."}
-            </EmptyNote> : <ul className="flex flex-col gap-1 lg:max-h-[calc(100dvh-20rem)] lg:overflow-y-auto lg:pe-1">
+            </EmptyNote> : <ul className="job-scroll flex flex-col gap-1 lg:max-h-[calc(100dvh-20rem)] lg:overflow-y-auto lg:pe-1">
               {visible.map((job) => {
     const key = jobKey(job);
     const isActive = active && jobKey(active) === key;
@@ -124,17 +124,17 @@ function MatchesScreen() {
       onClick={() => update({ job: key })}
       aria-current={isActive ? "true" : void 0}
       className={cn(
-        "relative grid w-full grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-xl border px-4 py-3 text-start transition-colors",
+        "relative grid w-full grid-cols-[minmax(0,1fr)_4.75rem] items-center gap-x-3 gap-y-0.5 rounded-xl border px-4 py-3 text-start transition-colors",
         isActive ? "border-primary bg-card shadow-md ring-2 ring-accent/50" : "border-transparent hover:bg-card"
       )}
     >
                       {isActive && <span aria-hidden className="absolute inset-y-2 start-0 hidden w-1 rounded-full bg-accent lg:block" />}
-                      <Ltr className="truncate text-sm font-semibold text-primary">{job.title}</Ltr>
-                      <ScoreText score={jobScore(job)} className="text-sm" />
-                      <span className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-                        <Ltr className="truncate">{job.company}</Ltr>
+                      <RightEng className="col-start-1 row-start-1 text-sm font-semibold text-primary">{job.title}</RightEng>
+                      <span className="col-start-2 row-start-1 justify-self-end">
+                        <ScoreText score={jobScore(job)} className="text-sm" />
                       </span>
-                      <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <RightEng className="col-start-1 row-start-2 text-xs text-muted-foreground">{job.company}</RightEng>
+                      <span className="col-start-2 row-start-2 flex items-center justify-end gap-1.5 text-xs text-muted-foreground">
                         <StatusDot status={status} />
                         {statusLabel[status]}
                       </span>

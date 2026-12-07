@@ -2,8 +2,9 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, Check, Flag } from "lucide-react";
 import { useCompass } from "@/components/compass-provider";
 import { CompletionButton } from "@/components/shared/completion-button";
-import { DistributionBar, EmptyNote, FitBadge, Ltr, ScoreRing, ScoreText, StatusBadge } from "@/components/shared/primitives";
+import { DistributionBar, EmptyNote, FitBadge, Ltr, RightEng, ScoreRing, ScoreText, StatusBadge } from "@/components/shared/primitives";
 import { exclusionFor, jobKey, jobScore, jobStatus, statusCounts, topOpportunity } from "@/lib/derive";
+import { cn } from "@/lib/utils";
 import { exclusionReason } from "@/lib/labels";
 function NextOpportunity() {
   const { data } = useCompass();
@@ -88,31 +89,39 @@ function JobsOverview() {
         </div>
         {data.jobs.length > 0 && <DistributionBar counts={counts} className="md:w-80" />}
       </div>
-      {sorted.length === 0 ? <EmptyNote>עדיין אין משרות על המפה.</EmptyNote> : <ul className="-mx-2 flex flex-col">
+      {sorted.length === 0 ? <EmptyNote>עדיין אין משרות על המפה.</EmptyNote> : <div className="-mx-2">
+          <div className="hidden px-2 pb-1 text-xs font-medium text-muted-foreground md:grid md:grid-cols-[minmax(0,1.7fr)_10.5rem_7rem_11rem_5rem] md:gap-x-4">
+            <span>משרה</span>
+            <span>חברה</span>
+            <span>סטטוס</span>
+            <span>סיבה</span>
+            <span className="text-left">ציון</span>
+          </div>
+          <ul className="flex flex-col">
           {sorted.map((job) => {
     const status = jobStatus(data, job);
     const reason = exclusionFor(data, job);
     return <li key={jobKey(job)}>
                 <Link
       to={`/matches?job=${encodeURIComponent(jobKey(job))}`}
-                  className="group grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 rounded-lg px-2 py-2.5 transition-colors hover:bg-secondary/70 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_6.5rem_auto]"
+                  className="group grid min-h-14 grid-cols-[minmax(0,1fr)_5rem] items-center gap-x-3 gap-y-1 rounded-lg px-2 py-2.5 transition-colors hover:bg-secondary/70 md:grid-cols-[minmax(0,1.7fr)_10.5rem_7rem_11rem_5rem] md:gap-x-4"
                 >
-                  <Ltr className="col-start-1 row-start-1 truncate text-sm font-medium text-primary md:col-start-1">{job.title}</Ltr>
-                  <span className="col-start-1 row-start-2 flex min-w-0 items-center gap-2 text-xs text-muted-foreground md:col-start-2 md:row-start-1 md:text-sm">
-                    <Ltr className="truncate">{job.company}</Ltr>
-                    {reason && <span className="truncate text-warning md:hidden">· {exclusionReason(reason)}</span>}
-                  </span>
-                  <span className="col-start-2 row-start-1 justify-self-end md:col-start-3 md:row-start-1">
-                    <ScoreText score={jobScore(job)} meter className="text-sm" />
-                  </span>
-                  <span className="col-start-2 row-start-2 flex items-center justify-end gap-2 md:col-start-4 md:row-start-1">
-                    {reason && <span className="hidden text-xs text-warning lg:inline">{exclusionReason(reason)}</span>}
+                  <RightEng className="col-start-1 row-start-1 text-sm font-medium text-primary md:col-start-1">{job.title}</RightEng>
+                  <RightEng className="col-start-1 row-start-2 text-xs text-muted-foreground md:col-start-2 md:row-start-1 md:text-sm">{job.company}</RightEng>
+                  <span className="col-start-2 row-start-2 justify-self-end md:col-start-3 md:row-start-1 md:justify-self-start">
                     <StatusBadge status={status} />
+                  </span>
+                  <span className={cn("min-w-0 truncate text-xs text-warning", reason ? "col-span-2 row-start-3 md:col-span-1 md:col-start-4 md:row-start-1" : "hidden md:col-start-4 md:row-start-1 md:block")}>
+                    {reason ? exclusionReason(reason) : ""}
+                  </span>
+                  <span className="col-start-2 row-start-1 justify-self-end md:col-start-5 md:row-start-1">
+                    <ScoreText score={jobScore(job)} meter className="text-sm" />
                   </span>
                 </Link>
               </li>;
   })}
-        </ul>}
+          </ul>
+        </div>}
     </section>;
 }
 export {

@@ -32,6 +32,14 @@ const sourceStatusLabel = {
   seeded: "\u05DE\u05E4\u05E8\u05D5\u05E4\u05D9\u05DC \u05E9\u05DE\u05D5\u05E8"
 };
 const sourceContributed = (s) => s === "analyzed" || s === "seeded";
+const sourceDetail = (kind, status) => {
+  const name = sourceKindLabel[kind] || "";
+  const detail = sourceStatusLabel[status] || "";
+  if (!detail || !name) return detail;
+  if (kind === "seed" && status === "seeded") return "";
+  if (detail === name || detail.includes(name)) return "";
+  return detail;
+};
 const roleOptions = [
   { key: "junior", label: "Junior Software Developer" },
   { key: "backend", label: "Backend Developer" },
@@ -58,9 +66,12 @@ const reasonMap = {
   not_entry_level: "\u05D0\u05D9\u05E0\u05D4 \u05DE\u05EA\u05D0\u05D9\u05DE\u05D4 \u05DC\u05EA\u05D7\u05D9\u05DC\u05EA \u05D4\u05D3\u05E8\u05DA",
   not_suitable: "\u05D0\u05D9\u05E0\u05D4 \u05DE\u05EA\u05D0\u05D9\u05DE\u05D4 \u05DC\u05EA\u05D7\u05D9\u05DC\u05EA \u05D4\u05D3\u05E8\u05DA",
   no_personal_score: "\u05D0\u05D9\u05DF \u05E6\u05D9\u05D5\u05DF \u05D0\u05D9\u05E9\u05D9",
-  outside_area: "\u05DE\u05D7\u05D5\u05E5 \u05DC\u05D0\u05D6\u05D5\u05E8 \u05E9\u05E0\u05D1\u05D7\u05E8"
+  outside_area: "\u05DE\u05D7\u05D5\u05E5 \u05DC\u05D0\u05D6\u05D5\u05E8 \u05E9\u05E0\u05D1\u05D7\u05E8",
+  latest_description_without_score: "\u05DC\u05EA\u05D9\u05D0\u05D5\u05E8 \u05D4\u05D0\u05D7\u05E8\u05D5\u05DF \u05D0\u05D9\u05DF \u05E6\u05D9\u05D5\u05DF \u05E9\u05DE\u05D5\u05E8",
+  latest_description_without_analysis: "\u05DC\u05EA\u05D9\u05D0\u05D5\u05E8 \u05D4\u05D0\u05D7\u05E8\u05D5\u05DF \u05D0\u05D9\u05DF \u05E0\u05D9\u05EA\u05D5\u05D7 \u05E9\u05DE\u05D5\u05E8",
+  description_missing: "\u05DC\u05D0 \u05E0\u05E9\u05DE\u05E8 \u05EA\u05D9\u05D0\u05D5\u05E8 \u05DC\u05DE\u05E9\u05E8\u05D4"
 };
-const exclusionReason = (key) => reasonMap[key] ?? "\u05E1\u05D9\u05D1\u05D4 \u05E9\u05DE\u05D5\u05E8\u05D4";
+const exclusionReason = (key) => reasonMap[key] ?? "\u05DC\u05D0 \u05E0\u05E9\u05DE\u05E8 \u05E4\u05D9\u05E8\u05D5\u05D8 \u05DC\u05E1\u05D9\u05D1\u05EA \u05D4\u05D4\u05D7\u05E8\u05D2\u05D4";
 const evidenceKindLabel = {
   project: "\u05E4\u05E8\u05D5\u05D9\u05E7\u05D8",
   professional: "\u05E2\u05D1\u05D5\u05D3\u05D4 \u05DE\u05E7\u05E6\u05D5\u05E2\u05D9\u05EA",
@@ -109,6 +120,7 @@ export {
   remoteOptions,
   roleOptions,
   sourceContributed,
+  sourceDetail,
   sourceKindLabel,
   sourceStatusLabel,
   statusExplanation,

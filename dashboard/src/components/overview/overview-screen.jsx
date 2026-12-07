@@ -3,7 +3,6 @@ import { useCompass } from "@/components/compass-provider";
 import { ProfileOnboarding } from "@/components/profile/profile-onboarding";
 import { ProfileReview } from "@/components/profile/profile-review";
 import { ProfileSummary } from "@/components/profile/profile-summary";
-import { Collapsible } from "@/components/shared/primitives";
 import { CompassHero } from "./compass-hero";
 import { JobsOverview, NextOpportunity, WeeklyChallengeCard } from "./overview-cards";
 function ProfileSection() {
@@ -46,14 +45,6 @@ function OverviewScreen() {
       <div className="rise-in [animation-delay:320ms]">
         <JobsOverview />
       </div>
-
-      <Collapsible title="איך המערכת מחשבת את ההמלצות">
-        <ul className="flex list-disc flex-col gap-2 ps-5">
-          {data.methodology_notes_he.map((n) => <li key={n}>{n}</li>)}
-          <li>ציון ההתאמה וציון הלמידה הם סדר עדיפות אישי, לא סיכוי להתקבל לעבודה.</li>
-          {!data.weekly_plan && <li>תוכנית בדיקה ריקה לא מוצגת כמסלול.</li>}
-        </ul>
-      </Collapsible>
     </div>;
 }
 export {

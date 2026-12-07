@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ArrowUpLeft, ChevronDown, Pencil, Upload } from "lucide-react";
 import { useCompass } from "@/components/compass-provider";
 import { Ltr, StatusMessage } from "@/components/shared/primitives";
-import { employmentLabel, formatDate, isHttps, sourceContributed, sourceKindLabel, sourceStatusLabel } from "@/lib/labels";
+import { employmentLabel, formatDate, isHttps, sourceContributed, sourceDetail, sourceKindLabel } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { SourceIcon } from "./profile-fields";
 import { ReportSettings } from "./report-settings";
@@ -58,7 +58,7 @@ function ProfileSummary({ profile, flash }) {
     const chip = <>
                 <SourceIcon kind={s.kind} className={contributed ? "text-primary" : "text-muted-foreground"} />
                 <Ltr className="font-medium">{sourceKindLabel[s.kind]}</Ltr>
-                <span className={cn("text-xs", contributed ? "text-brand" : "text-muted-foreground")}>{sourceStatusLabel[s.analysis_status]}</span>
+                {sourceDetail(s.kind, s.analysis_status) && <span className={cn("text-xs", contributed ? "text-brand" : "text-muted-foreground")}>{sourceDetail(s.kind, s.analysis_status)}</span>}
                 {isHttps(s.url) && <ArrowUpLeft aria-hidden className="size-3.5 text-muted-foreground" />}
               </>;
     const cls = cn(
