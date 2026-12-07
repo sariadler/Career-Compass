@@ -196,6 +196,47 @@ export function CompassProvider({ children }) {
     }))
   }, [data.weekly_plan])
 
+  const setSkillLearning = useCallback(async (fields) => {
+    const plan = data.weekly_plan
+    if (!plan?.plan_sha256) throw new Error('missing_plan')
+    const { response, payload } = await postJson('/api/learning', {
+      action: 'set_skill',
+      plan_sha256: plan.plan_sha256,
+      ...fields,
+    })
+    if (!response.ok || payload.saved !== true) throw new Error(payload.error || 'save_failed')
+    const entry = payload.entry || { ...fields, started_at: payload.started_at, completed_at: payload.completed_at }
+    setData((current) => {
+      const history = current.learning_history || { skills: [], practices: [] }
+      const key = String(entry.skill || '').trim().toLowerCase()
+      return {
+        ...current,
+        learning_history: {
+          ...history,
+          skills: [entry, ...(history.skills || []).filter((item) => String(item.skill || '').trim().toLowerCase() !== key)],
+        },
+      }
+    })
+    return payload
+  }, [data.weekly_plan])
+
+  const approveLearningProfile = useCallback(async (nextBody, skill) => {
+    const { response, payload } = await postJson('/api/profile', {
+      action: 'approve',
+      body: nextBody,
+      sources: data.profile?.sources || [],
+    })
+    if (!response.ok) throw new Error('save_failed')
+    await postJson('/api/learning', { action: 'mark_profile', skill }).catch(() => null)
+    try {
+      await reload()
+    } catch {
+      setProfileMode('summary')
+    }
+    if (payload.rescore?.error) throw new Error('partial')
+    return payload
+  }, [data.profile?.sources, reload])
+
   const saveReportEmail = useCallback(async (email) => {
     const { response, payload } = await postJson('/api/report', {
       action: 'set_report_email',
@@ -255,10 +296,12 @@ export function CompassProvider({ children }) {
     approveDraft,
     discardDraft,
     completePractice,
+    setSkillLearning,
+    approveLearningProfile,
     saveReportEmail,
     saveBudget,
     regeneratePlan,
-  }), [status, errorKind, data, profileMode, draft, draftOrigin, reload, analyzeProfile, startEditing, approveDraft, discardDraft, completePractice, saveReportEmail, saveBudget, regeneratePlan])
+  }), [status, errorKind, data, profileMode, draft, draftOrigin, reload, analyzeProfile, startEditing, approveDraft, discardDraft, completePractice, setSkillLearning, approveLearningProfile, saveReportEmail, saveBudget, regeneratePlan])
 
   return <CompassContext.Provider value={value}>{children}</CompassContext.Provider>
 }

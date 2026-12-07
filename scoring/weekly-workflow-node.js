@@ -186,7 +186,10 @@ function readBudget(options) {
 
 function completedSet(options) {
   const names = options && Array.isArray(options.completedSkills) ? options.completedSkills : [];
-  return new Set(names.map((name) => skillKey(name)).filter(Boolean));
+  const fromStatus = options && Array.isArray(options.skillStatuses)
+    ? options.skillStatuses.filter((row) => row && row.status === 'completed').map((row) => row.skill)
+    : [];
+  return new Set([...names, ...fromStatus].map((name) => skillKey(name)).filter(Boolean));
 }
 
 function effortFor(skill) {
@@ -501,6 +504,11 @@ try {
   if (typeof context === 'string') context = JSON.parse(context);
   if (context && Object.prototype.hasOwnProperty.call(context, 'weekly_hours')) weeklyHours = context.weekly_hours;
   if (context && Array.isArray(context.completed_skills)) completedSkills = context.completed_skills;
+  if (context && Array.isArray(context.skill_statuses)) {
+    for (const row of context.skill_statuses) {
+      if (row && row.status === 'completed' && row.skill) completedSkills.push(row.skill);
+    }
+  }
 } catch (error) {
   weeklyHours = null;
   completedSkills = [];

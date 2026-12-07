@@ -8,6 +8,7 @@ import { futureDirections, jobKey, sortedMissions } from "@/lib/derive";
 import { exclusionReason, isHttps } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { BudgetControl } from "./budget-control";
+import { LearningHistory, SkillStatus } from "./learning-journey";
 function PlanScreen() {
   const { data } = useCompass();
   const plan = data.weekly_plan;
@@ -108,6 +109,7 @@ function PlanScreen() {
             </section>}
         </aside>
       </div>
+      <LearningHistory />
 
       {plan.excluded_jobs.length > 0 && <Collapsible
     title={<span>
@@ -257,6 +259,7 @@ function Milestone({ mission: m, index, challengeGoal }) {
           </ul>}
         {!m.resources?.length && m.resource_note_he ? <p className="text-xs leading-relaxed text-muted-foreground">{m.resource_note_he}</p> : null}
         {m.practice_completed_before ? <p className="text-xs leading-relaxed text-muted-foreground">התרגול הקודם סומן כבוצע. זו לא עדות לשליטה, וציון ההתאמה לא השתנה.</p> : null}
+        <SkillStatus skill={m.skill} />
         {now && m.career_roi?.precision_note_he ? <p className="text-xs leading-relaxed text-muted-foreground">{m.career_roi.precision_note_he}</p> : null}
       </article>
     </li>;

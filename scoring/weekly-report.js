@@ -54,6 +54,29 @@ function rtlText(value) {
   return html
 }
 
+function growthSection(growth, cell) {
+  if (!growth || typeof growth !== 'object') return ''
+  const learned = list(growth.learned).filter((item) => item && item.skill)
+  const practices = list(growth.practices).filter((item) => item && item.skill)
+  const suggestions = list(growth.profile_suggestions).filter((item) => item && item.text)
+  const learnedHtml = learned.length
+    ? learned.map((item) => `<li dir="rtl" style="margin:0 0 8px;direction:rtl;text-align:right;">${ltrInline(item.skill)}${item.completed_at ? ` · ${ltrInline(item.completed_at)}` : ''}</li>`).join('')
+    : '<li dir="rtl" style="margin:0;direction:rtl;text-align:right;">השבוע לא סומנה השלמת לימוד של כישור.</li>'
+  const practiceHtml = practices.length
+    ? practices.map((item) => `<li dir="rtl" style="margin:0 0 8px;direction:rtl;text-align:right;">${ltrInline(item.skill)}</li>`).join('')
+    : '<li dir="rtl" style="margin:0;direction:rtl;text-align:right;">השבוע לא סומן אתגר מעשי כהושלם.</li>'
+  const suggestionHtml = suggestions.length
+    ? `<p dir="rtl" style="margin:8px 0 0;direction:rtl;text-align:right;">${suggestions.map((item) => rtlText(item.text)).join('<br>')}</p>`
+    : ''
+  return `<h2 dir="rtl" style="margin:28px 0 8px;font-size:20px;color:#102F33;${cell}">הדרך שעברת</h2>
+    <p dir="rtl" style="margin:0 0 8px;direction:rtl;text-align:right;">כישורים שסומנו כנלמדו</p>
+    <ul dir="rtl" style="margin:0;padding:0 18px 0 0;direction:rtl;text-align:right;">${learnedHtml}</ul>
+    <p dir="rtl" style="margin:12px 0 8px;direction:rtl;text-align:right;">אתגרים מעשיים שסומנו</p>
+    <ul dir="rtl" style="margin:0;padding:0 18px 0 0;direction:rtl;text-align:right;">${practiceHtml}</ul>
+    ${suggestionHtml}
+    <p dir="rtl" style="margin:8px 0 0;font-size:14px;line-height:1.5;color:#5C6970;direction:rtl;text-align:right;">הסימון אינו ניסיון תעסוקתי ואינו משנה את ציון ההתאמה.</p>`
+}
+
 function renderWeeklyReport(report) {
   const data = report && typeof report === 'object' ? report : {}
   const counts = data.counts || {}
@@ -165,6 +188,7 @@ function renderWeeklyReport(report) {
           ${practiceHtml}
           <h2 dir="rtl" style="margin:28px 0 8px;font-size:20px;color:#102F33;${cell}">התקדמות</h2>
           ${progressHtml}
+          ${growthSection(data.growth, cell)}
         </td></tr>
         <tr><td dir="rtl" align="right" style="padding:16px 16px 24px;color:#5C6970;font-size:13px;line-height:1.5;${cell}">${ltrInline('Career Compass')}. השלמת תרגול אינה מעדכנת את ציון ההתאמה.</td></tr>
       </table>

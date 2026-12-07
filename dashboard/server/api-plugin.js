@@ -77,7 +77,7 @@ function readBody(req) {
     const chunks = []
     req.on('data', (chunk) => {
       chunks.push(chunk)
-      if (Buffer.concat(chunks).length > 4000) reject(new Error('invalid_body'))
+      if (Buffer.concat(chunks).length > 20000) reject(new Error('invalid_body'))
     })
     req.on('end', () => {
       const text = Buffer.concat(chunks).toString('utf8')

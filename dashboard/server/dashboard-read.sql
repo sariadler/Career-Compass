@@ -135,6 +135,20 @@ select jsonb_build_object(
     select jsonb_agg(job order by job ->> 'company', job ->> 'title')
     from job_rows
   ), '[]'::jsonb),
+  'learning_history', coalesce((
+    select jsonb_agg(jsonb_build_object(
+      'plan_sha256', lp.plan_sha256,
+      'created_at', lp.created_at,
+      'practice_completed_at', pr.completed_at,
+      'practice_skill', nullif(btrim(lp.plan #>> '{practice_task,skills,0}'), ''),
+      'practice_goal', nullif(btrim(lp.plan #>> '{practice_task,measurable_goal_he}'), ''),
+      'skill_log', coalesce(pr.skill_log, '{}'::jsonb)
+    ) order by lp.created_at)
+    from public.learning_plans as lp
+    join public.learning_progress as pr on pr.plan_id = lp.id
+    where pr.completed_at is not null
+       or coalesce(pr.skill_log, '{}'::jsonb) <> '{}'::jsonb
+  ), '[]'::jsonb),
   'weekly_plan', (
     select jsonb_build_object(
       'plan_sha256', plan_sha256,

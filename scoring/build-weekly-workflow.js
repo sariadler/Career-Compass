@@ -89,7 +89,7 @@ return [{ json: { target_roles } }];
     {
       parameters: {
         operation: 'executeQuery',
-        query: "select jsonb_build_object('weekly_hours', (select weekly_hours from public.learning_preferences where id = 1), 'completed_skills', coalesce((select jsonb_agg(distinct skill) from (select lower(btrim(p.plan #>> '{practice_task,skills,0}')) as skill from public.learning_progress pr join public.learning_plans p on p.id = pr.plan_id where pr.completed_at is not null) done where coalesce(skill, '') <> ''), '[]'::jsonb)) as result",
+        query: "select jsonb_build_object('weekly_hours', (select weekly_hours from public.learning_preferences where id = 1), 'completed_skills', coalesce((select jsonb_agg(distinct skill) from (select lower(btrim(p.plan #>> '{practice_task,skills,0}')) as skill from public.learning_progress pr join public.learning_plans p on p.id = pr.plan_id where pr.completed_at is not null union select lower(btrim(entry.value->>'skill')) as skill from public.learning_progress pr cross join lateral jsonb_each(coalesce(pr.skill_log, '{}'::jsonb)) entry where entry.value->>'status' = 'completed') done where coalesce(skill, '') <> ''), '[]'::jsonb)) as result",
         options: {},
       },
       type: 'n8n-nodes-base.postgres',

@@ -152,7 +152,10 @@ function readBudget(options) {
 
 function completedSet(options) {
   const names = options && Array.isArray(options.completedSkills) ? options.completedSkills : [];
-  return new Set(names.map((name) => skillKey(name)).filter(Boolean));
+  const fromStatus = options && Array.isArray(options.skillStatuses)
+    ? options.skillStatuses.filter((row) => row && row.status === 'completed').map((row) => row.skill)
+    : [];
+  return new Set([...names, ...fromStatus].map((name) => skillKey(name)).filter(Boolean));
 }
 
 function effortFor(skill) {

@@ -17,5 +17,19 @@ assert.deepStrictEqual(validateLearningRequest({ action: 'set_report_email', des
 assert.deepStrictEqual(validateLearningRequest({ action: 'set_report_email', destination_email: 'person@example.com' }), { action: 'set_report_email', emailText: 'person@example.com' });
 assert.strictEqual(validateLearningRequest({ action: 'set_report_email', destination_email: 'bad' }).error, 'invalid_email');
 assert.strictEqual(validateLearningRequest({ action: 'report_facts' }).action, 'report_facts');
+const skillRequest = validateLearningRequest({
+  action: 'set_skill',
+  plan_sha256: 'a'.repeat(64),
+  skill: 'TypeScript',
+  status: 'in_progress',
+  activity: 'practice',
+  learned_he: 'טיפוסים',
+  url: 'https://www.typescriptlang.org/docs/',
+});
+assert.strictEqual(skillRequest.action, 'set_skill');
+assert.strictEqual(skillRequest.patch.status, 'in_progress');
+assert.strictEqual(validateLearningRequest({ action: 'set_skill', plan_sha256: 'a'.repeat(64), skill: 'TypeScript', status: 'done' }).error, 'invalid_status');
+assert.strictEqual(validateLearningRequest({ action: 'set_skill', plan_sha256: 'a'.repeat(64), skill: 'TypeScript', status: 'completed', activity: 'employment' }).error, 'invalid_activity');
+assert.strictEqual(validateLearningRequest({ action: 'set_skill', plan_sha256: 'a'.repeat(64), skill: 'TypeScript', status: 'completed', url: 'http://example.com' }).error, 'invalid_url');
 
 console.log('learning input tests passed');

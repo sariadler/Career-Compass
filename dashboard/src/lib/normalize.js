@@ -1,3 +1,4 @@
+import { mergeHistory } from '../../../scoring/learning-growth.js'
 import { readingFacts, ruleLabel } from '../model.js'
 
 const EMPTY = {
@@ -9,6 +10,7 @@ const EMPTY = {
   weekly_plan: null,
   jobs: [],
   methodology_notes_he: [],
+  learning_history: { skills: [], practices: [] },
 }
 
 function text(value) {
@@ -218,8 +220,25 @@ export function normalizeDashboard(payload) {
     },
     profile: normalizeProfile(payload?.profile),
     weekly_plan: normalizePlan(payload?.weekly_plan),
+    learning_history: withCurrentPractice(mergeHistory(payload?.learning_history), payload?.weekly_plan),
     jobs,
     methodology_notes_he: readingFacts(view),
+  }
+}
+
+function withCurrentPractice(history, plan) {
+  const skill = plan?.practice_task?.skills?.find(Boolean)
+  if (!plan?.practice_completed || !skill) return history
+  if ((history.practices || []).some((item) => item.plan_sha256 && item.plan_sha256 === plan.plan_sha256)) return history
+  return {
+    ...history,
+    practices: [{
+      skill,
+      completed_at: plan.practice_completed_at || null,
+      goal: plan.practice_task?.measurable_goal_he || '',
+      plan_sha256: plan.plan_sha256 || '',
+      plan_created_at: plan.created_at || null,
+    }, ...(history.practices || [])],
   }
 }
 
