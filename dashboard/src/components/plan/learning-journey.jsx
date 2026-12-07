@@ -3,7 +3,7 @@ import { Compass } from "lucide-react";
 import { useCompass } from "@/components/compass-provider";
 import { Ltr } from "@/components/shared/primitives";
 import { formatDate } from "@/lib/labels";
-import { cvRecommendation, proposeProfileAddition } from "../../../../scoring/learning-growth.js";
+import { cvRecommendation, proposeProfileAddition, reviewResumeDraft } from "../../../../scoring/learning-growth.js";
 import { cn } from "@/lib/utils";
 
 const STATUSES = [
@@ -40,7 +40,7 @@ function saveError(error) {
 }
 
 function SkillStatus({ skill }) {
-  const { data, setSkillLearning, approveLearningProfile } = useCompass();
+  const { data, setSkillLearning, draftCvLine, approveLearningProfile } = useCompass();
   const saved = (data.learning_history?.skills || []).find((item) => skillKey(item.skill) === skillKey(skill));
   const [activity, setActivity] = useState(saved?.activity || "study");
   const [learned, setLearned] = useState(saved?.learned_he || "");
@@ -52,6 +52,8 @@ function SkillStatus({ skill }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState(null);
+  const [draft, setDraft] = useState(null);
+  const [englishLine, setEnglishLine] = useState("");
   const status = saved?.status || "not_started";
   const inProfile = profileHas(data.profile, skill) || Boolean(saved?.profile_added_at);
 
@@ -71,6 +73,7 @@ function SkillStatus({ skill }) {
       });
       setMessage(celebrate ? "עוד צעד בכיוון הנכון!" : "התיעוד נשמר.");
       setPreview(null);
+      setDraft(null);
     } catch (caught) {
       setError(saveError(caught));
     } finally {
@@ -107,7 +110,7 @@ function SkillStatus({ skill }) {
     }
   }
 
-  const recommendation = status === "completed" ? cvRecommendation({
+  const notes = {
     skill,
     status,
     activity,
@@ -116,7 +119,31 @@ function SkillStatus({ skill }) {
     project_name: project,
     output_he: output,
     url,
-  }) : null;
+  };
+  const recommendation = status === "completed" ? cvRecommendation(notes) : null;
+
+  async function requestDraft() {
+    setBusy(true);
+    setError("");
+    try {
+      const result = await draftCvLine(notes);
+      const checked = reviewResumeDraft(notes, result);
+      if (!checked.ok) {
+        setDraft(null);
+        setError(checked.reason === "not_enough"
+          ? "אין עדיין מספיק עדות לניסוח המלצה. התיעוד נשמר, ואפשר להשלים ולנסות שוב."
+          : "הניסוח לא הופק כי הוא כלל פרט שלא נכתב. התיעוד נשמר, ואפשר לנסות שוב.");
+        return;
+      }
+      setDraft(result);
+      setEnglishLine(checked.english_line);
+    } catch {
+      setDraft(null);
+      setError("הניסוח לא הופק. התיעוד נשמר, ואפשר לנסות שוב.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return <div className="flex flex-col gap-3 rounded-xl bg-background p-3">
       <div role="radiogroup" aria-label={`סטטוס הלמידה של ${skill}`} className="flex flex-wrap gap-1">
@@ -166,15 +193,26 @@ function SkillStatus({ skill }) {
             שמירת התיעוד
           </button>
         </div> : null}
-      {recommendation ? <div className="flex flex-col gap-2">
-          <p className="text-sm leading-relaxed text-primary">{recommendation.text_he}</p>
-          {recommendation.enough ? <button
-            type="button"
-            onClick={() => navigator.clipboard?.writeText(recommendation.text_he).catch(() => setError("ההעתקה לא הצליחה בדפדפן הזה."))}
-            className="min-h-10 self-start rounded-full border px-4 text-sm text-primary"
-          >
-              העתקת ההמלצה
-            </button> : null}
+      {recommendation && !recommendation.enough ? <p className="text-sm leading-relaxed text-primary">{recommendation.text_he}</p> : null}
+      {recommendation?.enough ? <div className="flex flex-col gap-2">
+          <button type="button" disabled={busy} onClick={requestDraft} className="min-h-10 self-start rounded-full border px-4 text-sm text-primary">
+            ניסוח המלצה לקורות החיים
+          </button>
+          {draft ? <>
+              <p className="text-sm leading-relaxed text-primary">{draft.explanation_he}</p>
+              <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+                שורה באנגלית, אפשר לערוך לפני ההעתקה
+                <textarea value={englishLine} onChange={(event) => setEnglishLine(event.target.value)} rows={3} dir="ltr" className="rounded-lg border bg-card px-3 py-2 text-left text-sm text-primary" />
+              </label>
+              <p className="text-xs leading-relaxed text-muted-foreground">השורה מבוססת על מה שנכתב כאן. היא אינה ניסיון תעסוקתי, ואינה משנה את קובץ קורות החיים או את ציון ההתאמה.</p>
+              <button
+                type="button"
+                onClick={() => navigator.clipboard?.writeText(`${englishLine}\n${draft.explanation_he || ""}`).catch(() => setError("ההעתקה לא הצליחה בדפדפן הזה."))}
+                className="min-h-10 self-start rounded-full border px-4 text-sm text-primary"
+              >
+                העתקת ההמלצה
+              </button>
+            </> : null}
         </div> : null}
       {status === "completed" ? <div className="flex flex-col gap-2">
           <p className="text-xs text-muted-foreground">{inProfile ? "הכישור כבר נמצא בפרופיל המקצועי." : "הכישור עדיין לא נוסף לפרופיל המקצועי."}</p>

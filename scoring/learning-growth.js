@@ -150,6 +150,37 @@ function reviewModelText(entry, suggestion) {
   return { ok: true }
 }
 
+const CLAIM_WORDS = new Set(['year', 'years', 'senior', 'employed', 'employment', 'led', 'managed', 'reduced', 'increased', 'improved', 'production', 'customer', 'customers', 'revenue', 'latency', 'percent', 'mastered', 'expert'])
+
+function reviewResumeDraft(entry, draft) {
+  const source = sourceText(entry)
+  const english = String(draft && draft.english_line || '').trim()
+  const hebrew = String(draft && draft.explanation_he || '').trim()
+  if (!draft || draft.enough === false || !english) {
+    return { ok: false, reason: 'not_enough' }
+  }
+  const extra = []
+  const combined = `${english}\n${hebrew}`
+  for (const match of combined.matchAll(/\d+(?:\.\d+)?%?/g)) {
+    if (!source.includes(match[0])) extra.push(match[0])
+  }
+  for (const word of ['שנתיים', 'אחוז', 'אחוזים']) {
+    if (combined.includes(word) && !source.includes(word)) extra.push(word)
+  }
+  for (const sentence of combined.split(/(?<=[.!?])\s+|\n/)) {
+    const words = sentence.match(/[A-Za-z][A-Za-z0-9+#/_-]*/g) || []
+    words.forEach((word, index) => {
+      if (source.toLowerCase().includes(word.toLowerCase())) return
+      const firstWord = index === 0 && /^[A-Z][a-z]+$/.test(word) && !CLAIM_WORDS.has(word.toLowerCase())
+      const plain = /^[a-z][a-z'-]*$/.test(word) && !CLAIM_WORDS.has(word.toLowerCase())
+      if (firstWord || plain) return
+      extra.push(word)
+    })
+  }
+  if (extra.length) return { ok: false, reason: 'invented', extra }
+  return { ok: true, english_line: english, explanation_he: hebrew }
+}
+
 function namesOf(body) {
   const names = []
   for (const item of (body && body.professional_skills) || []) names.push(item && item.name)
@@ -221,6 +252,7 @@ export {
   mergeHistory,
   cvRecommendation,
   reviewModelText,
+  reviewResumeDraft,
   proposeProfileAddition,
   completedSkillNames,
 }

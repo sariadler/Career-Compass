@@ -1,0 +1,700 @@
+{
+  "id": "zpzDEYvTotsCHUyU",
+  "name": "Career Compass | Learning Preferences",
+  "active": true,
+  "publicationStatus": {
+    "status": "published",
+    "versionId": "ea4c7050-ff03-48e0-b857-d3ee82192cef",
+    "liveVersionId": "ea4c7050-ff03-48e0-b857-d3ee82192cef",
+    "pendingVersionId": null,
+    "triggers": [
+      {
+        "nodeId": "eff1ff56-198f-4d59-824b-ce679831cf53",
+        "status": "activated",
+        "errorMessage": null
+      }
+    ],
+    "errorMessage": null
+  },
+  "isArchived": false,
+  "versionId": "ea4c7050-ff03-48e0-b857-d3ee82192cef",
+  "activeVersionId": "ea4c7050-ff03-48e0-b857-d3ee82192cef",
+  "triggerCount": 1,
+  "nodeCount": 18,
+  "createdAt": "2026-12-06T13:48:37.119Z",
+  "updatedAt": "2026-12-06T20:29:33.486Z",
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "tags": [],
+  "parentFolderId": null,
+  "description": "Saves the weekly budget, practice progress, and weekly report address, and can refresh the current plan.",
+  "scopes": [
+    "execution:delete",
+    "execution:list",
+    "execution:read",
+    "execution:reveal",
+    "workflow:create",
+    "workflow:delete",
+    "workflow:disableRedaction",
+    "workflow:enableRedaction",
+    "workflow:execute",
+    "workflow:execute-chat",
+    "workflow:export",
+    "workflow:import",
+    "workflow:list",
+    "workflow:move",
+    "workflow:publish",
+    "workflow:read",
+    "workflow:share",
+    "workflow:unpublish",
+    "workflow:unshare",
+    "workflow:update"
+  ],
+  "canExecute": true,
+  "connections": {
+    "Learning Request": {
+      "main": [
+        [
+          {
+            "node": "Header Matches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Header Matches": {
+      "main": [
+        [
+          {
+            "node": "Save Hours",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Deny",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Hours": {
+      "main": [
+        [
+          {
+            "node": "Write Hours",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Progress",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Hours": {
+      "main": [
+        [
+          {
+            "node": "Shape Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape Result": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Progress": {
+      "main": [
+        [
+          {
+            "node": "Write Progress",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Refresh Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Progress": {
+      "main": [
+        [
+          {
+            "node": "Shape Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Refresh Plan": {
+      "main": [
+        [
+          {
+            "node": "Run Weekly Plan",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report Address",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Weekly Plan": {
+      "main": [
+        [
+          {
+            "node": "Shape Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report Address": {
+      "main": [
+        [
+          {
+            "node": "Write Report Address",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report Facts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Report Address": {
+      "main": [
+        [
+          {
+            "node": "Shape Report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report Facts": {
+      "main": [
+        [
+          {
+            "node": "Read Report Facts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Report Facts": {
+      "main": [
+        [
+          {
+            "node": "Shape Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape Report": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "eff1ff56-198f-4d59-824b-ce679831cf53",
+      "name": "Learning Request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "REDACTED_WEBHOOK_PATH",
+        "authentication": "none",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "b63f728c-8238-497d-929a-752f86d0f240"
+    },
+    {
+      "id": "5a43055a-877e-4f3b-aef3-b8893c6cc272",
+      "name": "Header Matches",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        272,
+        512
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.headers[\"x-career-compass-read\"] }}",
+              "rightValue": "REDACTED_READ_HEADER",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a6b2c7f6-a564-4daa-8b17-e4e11edb2206",
+      "name": "Save Hours",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        416
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.body.action }}",
+              "rightValue": "set_hours",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a0bf3ba0-84c1-4da7-a9a2-9c03dc9c7185",
+      "name": "Write Hours",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1168,
+        128
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select public.set_learning_hours($1::text) as result",
+        "options": {
+          "queryReplacement": "={{ $json.body.hoursText }}"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "postgres": {
+          "id": "ixH5Cb7BfBf2PDfL",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "id": "18e5b005-a027-4a24-b11b-4937b06ddc95",
+      "name": "Shape Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        320
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const row = $json.result || $json;\nif (row && row.saved === true) return [{ json: row }];\nreturn [{ json: { ok: true, plans_inserted: Number(row && row.plans_inserted || 0), plans_existing: Number(row && row.plans_existing || 0) } }];"
+      }
+    },
+    {
+      "id": "05e4e620-3e8e-4e5d-8817-424c34ce81d4",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1616,
+        320
+      ],
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      }
+    },
+    {
+      "id": "033fd993-7017-4fae-b570-70203b3dc7f5",
+      "name": "Save Progress",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        512
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.body.action }}",
+              "rightValue": "set_progress",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "00be05b0-ff61-4c5c-8db8-415ea47a6f5e",
+      "name": "Write Progress",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1168,
+        320
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select public.set_learning_progress($1::text, $2::boolean) as result",
+        "options": {
+          "queryReplacement": "={{ $json.body.plan_sha256 }},{{ $json.body.completed }}"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "postgres": {
+          "id": "ixH5Cb7BfBf2PDfL",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "id": "07ad5dea-c1b0-4536-a898-30d95c2c7016",
+      "name": "Refresh Plan",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        944,
+        608
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.body.action }}",
+              "rightValue": "refresh_plan",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c251b88d-2f4d-484d-b139-31bbe5bb8ab8",
+      "name": "Run Weekly Plan",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        1168,
+        512
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "iI1wNIToaqgPvPzf",
+          "cachedResultName": "Career Compass | Weekly Learning"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "ba12835e-40c3-46f8-b800-34aa694bf2d6",
+      "name": "Reject",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1168,
+        704
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"error\": \"invalid_action\" }",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    },
+    {
+      "id": "b2f6e46d-708d-4bec-92d4-d588e1af415f",
+      "name": "Deny",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        496,
+        608
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"error\": \"unauthorized\" }",
+        "options": {
+          "responseCode": 401
+        }
+      }
+    },
+    {
+      "id": "dd9d3ffd-c0da-44e9-b5b3-5561b2f2da39",
+      "name": "Reject Input",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        960,
+        520
+      ],
+      "parameters": {
+        "options": {
+          "responseCode": 400
+        },
+        "respondWith": "json",
+        "responseBody": "{ \"error\": \"invalid_input\" }"
+      }
+    },
+    {
+      "id": "ec969bde-dee4-47d2-9c69-8eff7c6b55cf",
+      "name": "Report Address",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        700
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.body.action }}",
+              "operator": {
+                "operation": "equals",
+                "type": "string"
+              },
+              "rightValue": "set_report_email"
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "bcd796c8-2aee-4b38-ad68-94e1edd8bca7",
+      "name": "Write Report Address",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1200,
+        620
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ $json.body.emailText }}"
+        },
+        "query": "select public.set_report_email($1::text) as result"
+      },
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "postgres": {
+          "id": "ixH5Cb7BfBf2PDfL",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "id": "e8a18bec-a8dd-4021-bfdf-041f8a14daa4",
+      "name": "Report Facts",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        860
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.body.action }}",
+              "operator": {
+                "operation": "equals",
+                "type": "string"
+              },
+              "rightValue": "report_facts"
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "00abb1b0-dc3a-4585-af77-6d9a2a20b761",
+      "name": "Read Report Facts",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1200,
+        860
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {},
+        "query": "select public.weekly_report_facts(now()) as result"
+      },
+      "credentials": {
+        "postgres": {
+          "id": "ixH5Cb7BfBf2PDfL",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "id": "eac96ddc-6381-41a5-91c0-360a0d5a8e2f",
+      "name": "Shape Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        760
+      ],
+      "parameters": {
+        "jsCode": "const row = $json.result || {};\nconst report = row.report && typeof row.report === 'object' ? row.report : null;\nreturn [{ json: { saved: row.saved === true, destination_set: row.destination_set === true || Boolean(row.destination_email), already_sent: row.already_sent === true, week_key: row.week_key || null, report } }];",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      }
+    }
+  ],
+  "nodeGroups": [],
+  "activeVersion": {
+    "sameAsDraft": true
+  },
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  }
+}

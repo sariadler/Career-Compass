@@ -6,8 +6,11 @@ import { handleReport } from './report-route.js'
 
 const require = createRequire(import.meta.url)
 const validatePath = require.resolve('./validate-learning.cjs')
-delete require.cache[validatePath]
-const { validateLearningRequest } = require('./validate-learning.cjs')
+
+function loadLearningValidator() {
+  delete require.cache[validatePath]
+  return require('./validate-learning.cjs').validateLearningRequest
+}
 
 const envPath = path.resolve(import.meta.dirname, '..', '..', '.env')
 
@@ -108,7 +111,7 @@ async function handleLearning(req, res) {
   }
   let request
   try {
-    request = validateLearningRequest(await readBody(req))
+    request = loadLearningValidator()(await readBody(req))
   } catch {
     send(res, 400, { error: 'invalid_body' })
     return

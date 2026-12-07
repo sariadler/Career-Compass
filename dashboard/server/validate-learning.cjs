@@ -38,6 +38,29 @@ function validateLearningRequest(body) {
       },
     }
   }
+  if (body.action === 'cv_draft') {
+    const skill = typeof body.skill === 'string' ? body.skill.trim() : ''
+    if (!skill || skill.length > 80) return { error: 'invalid_skill' }
+    if (body.status !== 'completed') return { error: 'invalid_status' }
+    if (body.activity && !['study', 'practice', 'project'].includes(body.activity)) return { error: 'invalid_activity' }
+    const textField = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '')
+    const url = textField(body.url, 300)
+    if (url && !/^https:\/\//.test(url)) return { error: 'invalid_url' }
+    const patch = {
+      skill,
+      status: 'completed',
+      activity: body.activity || 'study',
+      learned_he: textField(body.learned_he, 400),
+      practiced_he: textField(body.practiced_he, 400),
+      project_name: textField(body.project_name, 120),
+      output_he: textField(body.output_he, 400),
+      url,
+    }
+    if (![patch.learned_he, patch.practiced_he, patch.project_name, patch.output_he].some(Boolean)) {
+      return { error: 'not_enough' }
+    }
+    return { action: 'cv_draft', patch }
+  }
   if (body.action === 'mark_profile') {
     const skill = typeof body.skill === 'string' ? body.skill.trim() : ''
     if (!skill || skill.length > 80) return { error: 'invalid_skill' }

@@ -8,6 +8,7 @@ const {
   mergeHistory,
   cvRecommendation,
   reviewModelText,
+  reviewResumeDraft,
   proposeProfileAddition,
 } = await import('./learning-growth.js');
 
@@ -119,6 +120,28 @@ assert.strictEqual(onlyDone.missions[0].practice_completed_before, true);
 
 const plain = renderWeeklyReport({ counts: {}, top_jobs: [], demanded_skills: [], missions: [], practice: null, progress: {}, budget: {}, period: {} });
 assert.strictEqual(plain.html.includes('הדרך שעברת'), false);
+const emptyGrowth = renderWeeklyReport({
+  counts: {},
+  top_jobs: [],
+  demanded_skills: [],
+  missions: [],
+  practice: null,
+  progress: {},
+  budget: {},
+  period: {},
+  growth: { learned: [], practices: [], profile_suggestions: [] },
+});
+assert.strictEqual(emptyGrowth.html.includes('הדרך שעברת'), false);
+const resumeDraft = reviewResumeDraft(
+  { skill: 'React', learned_he: 'הוספתי שימוש אחד בקובץ קיים', practiced_he: '', project_name: '', output_he: '', url: '' },
+  { enough: true, english_line: 'Practiced adding one React interaction in an existing file.', explanation_he: 'השורה מתרגמת את מה שנכתב על React.' },
+);
+assert.strictEqual(resumeDraft.ok, true);
+const invented = reviewResumeDraft(
+  { skill: 'React', learned_he: 'הוספתי שימוש אחד', practiced_he: '', project_name: '', output_he: '', url: '' },
+  { enough: true, english_line: 'Reduced API latency by 40% with Kubernetes.', explanation_he: 'שיפור של שנתיים.' },
+);
+assert.strictEqual(invented.ok, false);
 const grown = renderWeeklyReport({
   counts: {},
   top_jobs: [],

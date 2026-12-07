@@ -31,5 +31,10 @@ assert.strictEqual(skillRequest.patch.status, 'in_progress');
 assert.strictEqual(validateLearningRequest({ action: 'set_skill', plan_sha256: 'a'.repeat(64), skill: 'TypeScript', status: 'done' }).error, 'invalid_status');
 assert.strictEqual(validateLearningRequest({ action: 'set_skill', plan_sha256: 'a'.repeat(64), skill: 'TypeScript', status: 'completed', activity: 'employment' }).error, 'invalid_activity');
 assert.strictEqual(validateLearningRequest({ action: 'set_skill', plan_sha256: 'a'.repeat(64), skill: 'TypeScript', status: 'completed', url: 'http://example.com' }).error, 'invalid_url');
+assert.strictEqual(validateLearningRequest({ action: 'cv_draft', skill: 'TypeScript', status: 'completed' }).error, 'not_enough');
+assert.strictEqual(validateLearningRequest({ action: 'cv_draft', skill: 'TypeScript', status: 'in_progress', learned_he: 'טיפוסים' }).error, 'invalid_status');
+const draftRequest = validateLearningRequest({ action: 'cv_draft', skill: 'TypeScript', status: 'completed', learned_he: 'טיפוסים בקובץ קיים' });
+assert.strictEqual(draftRequest.action, 'cv_draft');
+assert.strictEqual(draftRequest.patch.learned_he, 'טיפוסים בקובץ קיים');
 
 console.log('learning input tests passed');

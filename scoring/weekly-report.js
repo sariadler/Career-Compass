@@ -59,6 +59,7 @@ function growthSection(growth, cell) {
   const learned = list(growth.learned).filter((item) => item && item.skill)
   const practices = list(growth.practices).filter((item) => item && item.skill)
   const suggestions = list(growth.profile_suggestions).filter((item) => item && item.text)
+  if (!learned.length && !practices.length && !suggestions.length) return ''
   const learnedHtml = learned.length
     ? learned.map((item) => `<li dir="rtl" style="margin:0 0 8px;direction:rtl;text-align:right;">${ltrInline(item.skill)}${item.completed_at ? ` · ${ltrInline(item.completed_at)}` : ''}</li>`).join('')
     : '<li dir="rtl" style="margin:0;direction:rtl;text-align:right;">השבוע לא סומנה השלמת לימוד של כישור.</li>'

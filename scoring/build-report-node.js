@@ -1,8 +1,8 @@
 const fs = require('fs')
 const path = require('path')
-const src = fs.readFileSync(path.join(__dirname, 'weekly-report.js'), 'utf8')
-  .replace(/module\.exports[\s\S]*$/, '')
-const runner = `
+const report = fs.readFileSync(path.join(__dirname, 'weekly-report.js'), 'utf8')
+  .replace(/\r?\nmodule\.exports = \{[\s\S]*$/, '\n')
+const wrapper = `
 const row = $json.result || $json;
 const facts = row && row.report ? row : {};
 let status = 'prepared';
@@ -32,5 +32,5 @@ return [{ json: {
   allow_send: allowSend,
 } }];
 `
-fs.writeFileSync(path.join(__dirname, 'n8n-render-report.js'), src + runner)
-console.log('wrote render node')
+fs.writeFileSync(path.join(__dirname, 'weekly-report-node.js'), report + wrapper)
+console.log('wrote weekly-report-node.js')

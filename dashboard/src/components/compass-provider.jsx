@@ -220,6 +220,15 @@ export function CompassProvider({ children }) {
     return payload
   }, [data.weekly_plan])
 
+  const draftCvLine = useCallback(async (fields) => {
+    const { response, payload } = await postJson('/api/learning', {
+      action: 'cv_draft',
+      ...fields,
+    })
+    if (!response.ok || payload.ok !== true) throw new Error(payload.error || 'draft_failed')
+    return payload
+  }, [])
+
   const approveLearningProfile = useCallback(async (nextBody, skill) => {
     const { response, payload } = await postJson('/api/profile', {
       action: 'approve',
@@ -297,11 +306,12 @@ export function CompassProvider({ children }) {
     discardDraft,
     completePractice,
     setSkillLearning,
+    draftCvLine,
     approveLearningProfile,
     saveReportEmail,
     saveBudget,
     regeneratePlan,
-  }), [status, errorKind, data, profileMode, draft, draftOrigin, reload, analyzeProfile, startEditing, approveDraft, discardDraft, completePractice, setSkillLearning, approveLearningProfile, saveReportEmail, saveBudget, regeneratePlan])
+  }), [status, errorKind, data, profileMode, draft, draftOrigin, reload, analyzeProfile, startEditing, approveDraft, discardDraft, completePractice, setSkillLearning, draftCvLine, approveLearningProfile, saveReportEmail, saveBudget, regeneratePlan])
 
   return <CompassContext.Provider value={value}>{children}</CompassContext.Provider>
 }

@@ -5,10 +5,15 @@ import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const validatePath = require.resolve('./validate-learning.cjs')
 const reportPath = require.resolve('../../scoring/weekly-report.js')
-delete require.cache[validatePath]
-delete require.cache[reportPath]
-const { validateLearningRequest } = require('./validate-learning.cjs')
-const { renderWeeklyReport } = require('../../scoring/weekly-report.js')
+
+function loadReportTools() {
+  delete require.cache[validatePath]
+  delete require.cache[reportPath]
+  return {
+    validateLearningRequest: require('./validate-learning.cjs').validateLearningRequest,
+    renderWeeklyReport: require('../../scoring/weekly-report.js').renderWeeklyReport,
+  }
+}
 
 const envPath = path.resolve(import.meta.dirname, '..', '..', '.env')
 
@@ -86,6 +91,7 @@ export async function handleReport(req, res) {
     send(res, 405, { error: 'method_not_allowed' })
     return
   }
+  const { validateLearningRequest, renderWeeklyReport } = loadReportTools()
   let request
   try {
     request = validateLearningRequest(await readBody(req, 20000))
