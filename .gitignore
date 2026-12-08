@@ -2,3 +2,28 @@
 docs/PROFILE.json
 dashboard/node_modules/
 dashboard/dist/
+
+# Dependencies, builds and logs
+**/node_modules/
+**/dist/
+*.log
+.vscode/
+
+# Demo video v1: raw recordings (show the personal profile) and cache
+demo-video/public/captures/
+demo-video/.remotion/
+demo-video/out/
+
+# Demo video v2: renders, backups, generated music, raw recordings, local agent skills
+demo-video-v2/out/
+demo-video-v2/backup-previous/
+demo-video-v2/public/music/
+demo-video-v2/public/captures/
+demo-video-v2/public/shots/09-profile-management.png
+demo-video-v2/.agents/
+demo-video-v2/.claude/
+demo-video-v2/skills-lock.json
+
+# Submission files that show the personal profile
+submission/הגשת-Career-Compass.pdf
+submission/screenshots/dashboard/09-profile-management.png

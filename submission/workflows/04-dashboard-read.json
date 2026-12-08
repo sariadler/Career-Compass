@@ -1,0 +1,165 @@
+{
+  "id": "G3DQxPXzdlzbpjw0",
+  "name": "Career Compass | Dashboard Read",
+  "nodes": [
+    {
+      "id": "867cf7fe-e50a-4438-b49c-fcc0a7815fb3",
+      "name": "Dashboard Read",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        96
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "REDACTED_WEBHOOK_PATH",
+        "authentication": "none",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "f7e27862-462a-4e11-9065-5dbdf839dbc6"
+    },
+    {
+      "id": "ff738f14-b5dd-4056-9563-6c9768633630",
+      "name": "Header Matches",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        96
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.headers[\"x-career-compass-read\"] }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "REDACTED_READ_HEADER"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "43935c75-5851-4291-9f13-7c0bad0a162b",
+      "name": "Read Dashboard",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Read-only dashboard query. It does not create, change, or delete rows.\n-- One job is one row. The analysis and score are the latest verified pair\n-- on the latest description. Older analysis versions stay in the tables\n-- and are not counted again. The empty setup plan is not selected.\n\nwith latest_description as (\n  select distinct on (d.job_id)\n    d.job_id,\n    d.id as description_id\n  from public.job_descriptions as d\n  order by d.job_id, d.first_seen_at desc, d.id desc\n),\nlatest_analysis as (\n  select distinct on (a.job_id)\n    a.job_id,\n    a.id as analysis_id,\n    a.description_id,\n    a.analysis\n  from public.job_analyses as a\n  join latest_description as ld\n    on ld.job_id = a.job_id\n   and ld.description_id = a.description_id\n  where a.link_status = 'matched'\n    and a.analysis is not null\n    and jsonb_typeof(a.analysis) = 'object'\n  order by a.job_id, a.created_at desc, a.id desc\n),\nlatest_score as (\n  select distinct on (s.analysis_id)\n    s.id as score_id,\n    s.analysis_id,\n    s.personal_match,\n    s.general_early_career_fit,\n    s.requirements_not_extracted,\n    s.created_at\n  from public.match_scores as s\n  join latest_analysis as la on la.analysis_id = s.analysis_id\n  where s.general_fit_quote_verified is true\n    and s.personal_match is not null\n    and jsonb_typeof(s.personal_match) = 'object'\n    and (\n      s.profile_version_id = (\n        select id from public.professional_profiles where status = 'approved' limit 1\n      )\n      or (\n        s.profile_version_id is null\n        and not exists (\n          select 1 from public.professional_profiles where status = 'approved'\n        )\n      )\n    )\n  order by s.analysis_id, s.created_at desc, s.id desc\n),\njob_rows as (\n  select jsonb_build_object(\n    'source', j.source,\n    'external_id', j.external_id,\n    'title', j.title,\n    'company', j.company,\n    'location', j.location,\n    'apply_url', j.apply_url,\n    'is_remote', j.is_remote,\n    'posted_at', j.posted_at,\n    'last_seen_at', j.last_seen_at,\n    'link_status', case\n      when ld.description_id is null then 'description_missing'\n      when la.analysis_id is null then 'latest_description_without_analysis'\n      when ls.score_id is null then 'latest_description_without_score'\n      else 'matched'\n    end,\n    'fit', case when ls.score_id is null then null else ls.general_early_career_fit end,\n    'personal_match', case when ls.score_id is null then null else ls.personal_match end,\n    'requirements_not_extracted', case\n      when ls.score_id is null then '[]'::jsonb\n      else coalesce(ls.requirements_not_extracted, '[]'::jsonb)\n    end,\n    'skills', case\n      when ls.score_id is null then '[]'::jsonb\n      else coalesce(la.analysis -> 'skills', '[]'::jsonb)\n    end,\n    'seniority', case when ls.score_id is null then null else la.analysis -> 'seniority' end,\n    'education', case when ls.score_id is null then null else la.analysis -> 'education' end,\n    'score_recorded_at', ls.created_at,\n    'gaps', coalesce((\n      select jsonb_agg(\n        jsonb_build_object('skill', g.skill_name, 'priority', g.priority)\n        order by g.skill_name\n      )\n      from public.skill_gaps as g\n      where g.match_score_id = ls.score_id\n    ), '[]'::jsonb)\n  ) as job\n  from public.jobs as j\n  left join latest_description as ld on ld.job_id = j.id\n  left join latest_analysis as la on la.job_id = j.id\n  left join latest_score as ls on ls.analysis_id = la.analysis_id\n),\ncurrent_plan as (\n  select\n    p.plan,\n    p.plan_sha256,\n    p.relevant_job_count,\n    p.recurrence_available,\n    p.created_at\n  from public.learning_plans as p\n  where p.plan_sha256 not like '61c920c9%'\n    and coalesce(jsonb_array_length(p.plan -> 'missions'), 0)\n      + coalesce(jsonb_array_length(p.plan -> 'relevant_jobs'), 0)\n      + coalesce(jsonb_array_length(p.plan -> 'excluded_jobs'), 0) > 0\n  order by\n    coalesce(\n      case\n        when (select weekly_hours from public.learning_preferences where id = 1) is null\n          then (p.plan #>> '{learning_time_budget,hours}') is null\n        else (p.plan #>> '{learning_time_budget,hours}')\n          = (select weekly_hours::text from public.learning_preferences where id = 1)\n      end,\n      false\n    ) desc,\n    p.created_at desc\n  limit 1\n)\nselect jsonb_build_object(\n  'timezone', 'Asia/Jerusalem',\n  'counts', jsonb_build_object(\n    'jobs', (select count(*) from public.jobs),\n    'descriptions', (select count(*) from public.job_descriptions),\n    'analysis_versions', (select count(*) from public.job_analyses),\n    'score_versions', (select count(*) from public.match_scores),\n    'gap_rows', (select count(*) from public.skill_gaps),\n    'stored_plans', (select count(*) from public.learning_plans)\n  ),\n  'jobs_last_seen_at', (select max(last_seen_at) from public.jobs),\n  'jobs', coalesce((\n    select jsonb_agg(job order by job ->> 'company', job ->> 'title')\n    from job_rows\n  ), '[]'::jsonb),\n  'learning_history', coalesce((\n    select jsonb_agg(jsonb_build_object(\n      'plan_sha256', lp.plan_sha256,\n      'created_at', lp.created_at,\n      'practice_completed_at', pr.completed_at,\n      'practice_skill', nullif(btrim(lp.plan #>> '{practice_task,skills,0}'), ''),\n      'practice_goal', nullif(btrim(lp.plan #>> '{practice_task,measurable_goal_he}'), ''),\n      'skill_log', coalesce(pr.skill_log, '{}'::jsonb)\n    ) order by lp.created_at)\n    from public.learning_plans as lp\n    join public.learning_progress as pr on pr.plan_id = lp.id\n    where pr.completed_at is not null\n       or coalesce(pr.skill_log, '{}'::jsonb) <> '{}'::jsonb\n  ), '[]'::jsonb),\n  'weekly_plan', (\n    select jsonb_build_object(\n      'plan_sha256', plan_sha256,\n      'created_at', created_at,\n      'relevant_job_count', relevant_job_count,\n      'recurrence_available', recurrence_available,\n      'missions', plan -> 'missions',\n      'practice_task', plan -> 'practice_task',\n      'career_roi', plan -> 'career_roi',\n      'learning_time_budget', plan -> 'learning_time_budget',\n      'deferred_gaps', plan -> 'deferred_gaps',\n      'relevant_jobs', plan -> 'relevant_jobs',\n      'excluded_jobs', plan -> 'excluded_jobs',\n      'practice_completed', coalesce((\n        select pr.completed_at is not null\n        from public.learning_plans as lp\n        left join public.learning_progress as pr on pr.plan_id = lp.id\n        where lp.plan_sha256 = current_plan.plan_sha256\n      ), false),\n      'practice_completed_at', (\n        select pr.completed_at\n        from public.learning_plans as lp\n        join public.learning_progress as pr on pr.plan_id = lp.id\n        where lp.plan_sha256 = current_plan.plan_sha256\n      )\n    )\n    from current_plan\n  ),\n  'learning_preferences', (\n    select jsonb_build_object(\n      'weekly_hours', p.weekly_hours,\n      'updated_at', p.updated_at,\n      'report_email', (select destination_email from public.report_settings where id = 1)\n    )\n    from public.learning_preferences as p\n    where p.id = 1\n  ),\n  'profile', (\n    select jsonb_build_object(\n      'id', p.id,\n      'version_number', p.version_number,\n      'approved_at', p.approved_at,\n      'body', p.body,\n      'sources', coalesce((\n        select jsonb_agg(jsonb_build_object(\n          'kind', src.kind,\n          'url', src.url,\n          'analysis_status', src.analysis_status,\n          'note', src.note\n        ) order by src.kind)\n        from public.profile_sources as src\n        where src.profile_id = p.id\n      ), '[]'::jsonb)\n    )\n    from public.professional_profiles as p\n    where p.status = 'approved'\n  )\n) as result;\n"
+      },
+      "credentials": {
+        "postgres": {
+          "id": "ixH5Cb7BfBf2PDfL",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "id": "0b4547af-cdf6-49aa-a135-1cf5c1c3c1e7",
+      "name": "Return Reading",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.result) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "a1751b0b-6afb-4122-b629-3957b8df2eb6",
+      "name": "Deny",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        192
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"error\": \"unauthorized\" }",
+        "options": {
+          "responseCode": 401
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Dashboard Read": {
+      "main": [
+        [
+          {
+            "node": "Header Matches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Header Matches": {
+      "main": [
+        [
+          {
+            "node": "Read Dashboard",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Deny",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Dashboard": {
+      "main": [
+        [
+          {
+            "node": "Return Reading",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "nodeGroups": [],
+  "activeVersion": {
+    "sameAsDraft": true
+  },
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  }
+}
